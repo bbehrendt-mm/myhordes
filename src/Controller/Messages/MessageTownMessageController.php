@@ -219,8 +219,11 @@ class MessageTownMessageController extends MessageController
 
         $success = 0;
         foreach ($recipients as $recipient) {
-            if(!$recipient->getAlive()) continue;
-            if($recipient == $sender) continue;
+            if(
+                (!$recipient->getAlive()) ||
+                ($recipient->getTown()->getId() !== $sender->getTown()->getId()) ||
+                ($recipient == $sender)
+            ) continue;
 
             if (!$global_thread) {
                 $thread = new PrivateMessageThread();
