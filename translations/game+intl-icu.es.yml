@@ -3234,7 +3234,7 @@ Fallensystem: Sistema de Trampas
 'Du bist nun vor Angst erstarrt!': '¡Ahora estás paralizado del terror!'
 'Mehr Informationen über die Angststarre findest du in der {health_help}.': 'Puedes encontrar más información sobre cómo lidiar con el terror en {health_help}.'
 '{attacker} hat sich von hinten an {defender} herangeschlichen und him einen üblen Schrecken eingejagt!': '¡{attacker} se ha acercado sigilosamente a {defender} y {defender__gender, select, female {la} other {lo}} ha asustado casi hasta la muerte!'
-'{attacker} hat sich von hinten an {defender} herangeschlichen und vergeblich versucht, ihm einen Schrecken einzujagen.': '{attacker} se ha acercado sigilosamente a {defender}, intentando, sin éxito, asustar-{defender__gender, select, female {la} other {lo}}.'
+'{attacker} hat sich von hinten an {defender} herangeschlichen und vergeblich versucht, ihm einen Schrecken einzujagen.': '{attacker} se ha acercado sigilosamente a {defender}, intentando (sin éxito) asustar{defender__gender, select, female {la} other {lo}}.'
 'Während du dich konzentrierst, spürst du für einen kurzen Moment die Aura eines deiner verstorbenen Mitbürger. Sie scheint von {location} zu kommen...': 'Mientras te concentras, percibes brevemente el aura de uno de tus compañeros fallecidos. Parece provenir de {location}…'
 'Du spürst nichts als Ruhe.': 'No sientes nada más que una calma envolvente.'
 'Zone ausgehoben': 'Zona excavada'
