@@ -135,7 +135,9 @@
                     {% endif %}
                     {% set total = 0 %}
                     {% for answer in selected.poll.answers %}
-                        {% set total = total + answer.tagNumber(group,tag) %}
+                        {% if selected.answerParent(answer) is null %}
+                            {% set total = total + answer.tagNumber(group,tag) %}
+                        {% endif %}
                     {% endfor %}
                     {% for answer in selected.poll.answers %}
                         {% set parent_id = selected.answerParent(answer) %}
@@ -205,6 +207,19 @@
                                     {% else %}
                                         <button class="small inline" data-no-vote="1" data-poll="{{ path('soul_poll_participate_single', {id: selected.id, answer: 0}) }}">{{ 'Abstimmen'|trans({},'game') }}</button>
                                     {% endif %}
+                                </div>
+                            </div>
+                        </li>
+                    {% elseif (total < total_votes and not selected.multipleChoice) and (selected.startDate < 'now'|to_date and (selected.endDate < 'now'|to_date or ( selected.showResultsImmediately and selected.revealDate < 'now'|to_date and selected.poll.participants.contains( app.user ) ) or app.user|is_granted('ROLE_ORACLE'))) %}
+                        <li>
+                            <div class="row-flex wrap">
+                                <div class="cell grow-1">
+                                    {{ 'Ich habe keine besondere Meinung zu dieser Frage.'|trans({},'soul') }}
+                                </div>
+                                <div class="cell shrink-1">
+                                    <div class="cell rw-3 rw-lg-4 rw-sm-12">
+                                        <div class="right">{{ total_votes - total }}</div>
+                                    </div>
                                 </div>
                             </div>
                         </li>

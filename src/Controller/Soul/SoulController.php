@@ -578,12 +578,15 @@ class SoulController extends CustomAbstractController
         if ($selected === null && $id > 0)
             return $this->redirect($this->generateUrl( 'soul_polls' ));
 
+        /** @var ?GlobalPoll $selected */
         $selected = $selected ?? $polls[0] ?? null;
 
         return $this->render( 'ajax/soul/polls.html.twig', $this->addDefaultTwigArgs("soul_future", [
             'all_tags' => $this->isGranted('ROLE_SUB_ADMIN') ? $selected?->getPoll()?->getAllAnswerTags() : [],
             'group' => $group, 'tag' => $tag,
-            'polls' => $polls, 'selected' => $selected
+            'polls' => $polls,
+            'selected' => $selected,
+            'total_votes' => $selected?->getPoll()?->getParticipants()?->count() ?? 0
         ]) );
     }
 
