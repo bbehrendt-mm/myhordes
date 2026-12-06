@@ -759,7 +759,7 @@ class InventoryAwareController extends CustomAbstractController
             case ItemTargetDefinition::ItemCitizenOnZoneType: case ItemTargetDefinition::ItemCitizenOnZoneSBType:
             case ItemTargetDefinition::ItemCitizenOnZoneSMType:
                 $return = $this->entity_manager->getRepository(Citizen::class)->find( (int)$id );
-                if (!$return?->getAlive() || $return?->getZone() !== $this->getActiveCitizen()->getZone()) {
+                if (!$return?->getAlive() || $return?->getZone() !== $this->getActiveCitizen()->getZone() || $return?->getTown()?->getId() !== $this->getActiveCitizen()->getTown()->getId()) {
                     $return = null;
                     return false;
                 } else if ( $target->getSpawner() === ItemTargetDefinition::ItemCitizenOnZoneSBType && $return?->getSpecificActionCounter(ActionCounterType::SandballHit)?->getLast() !== null && $return?->getSpecificActionCounter(ActionCounterType::SandballHit)?->getLast()?->getTimestamp() >= (time() - 1800) ) {
@@ -786,7 +786,7 @@ class InventoryAwareController extends CustomAbstractController
                 $player = $this->entity_manager->getRepository(Citizen::class)->find( $player );
                 if (!$action || !$player) return false;
 
-                if (!$player->getAlive() || $player->getZone() !== $this->getActiveCitizen()->getZone() || $player === $this->getActiveCitizen() || !$this->getActiveCitizen()->getHeroicActions()->contains($action) || $player->hasStatus('tg_rec_heroic' ))
+                if (!$player->getAlive() || $player->getZone() !== $this->getActiveCitizen()->getZone() || $player?->getTown()?->getId() !== $this->getActiveCitizen()->getTown()->getId() || $player === $this->getActiveCitizen() || !$this->getActiveCitizen()->getHeroicActions()->contains($action) || $player->hasStatus('tg_rec_heroic' ))
                     return false;
 
                 //$giftedActions = array_values(array_column( array_filter(
@@ -805,7 +805,7 @@ class InventoryAwareController extends CustomAbstractController
                 $player = $this->entity_manager->getRepository(Citizen::class)->find( $id );
                 if (!$player) return false;
 
-                if (!$player->getAlive() || $player->getZone() !== $this->getActiveCitizen()->getZone() || $player === $this->getActiveCitizen() )
+                if (!$player->getAlive() || $player?->getTown()?->getId() !== $this->getActiveCitizen()->getTown()->getId() || $player->getZone() !== $this->getActiveCitizen()->getZone() || $player === $this->getActiveCitizen() )
                     return false;
 
                 $this->userUnlockableService->hasRecordedHeroicExperienceFor(
