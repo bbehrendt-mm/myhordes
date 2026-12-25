@@ -4,7 +4,9 @@
 namespace App\EventSubscriber;
 
 use App\Annotations\Semaphore;
+use App\Entity\User;
 use App\Enum\SemaphoreScope;
+use App\Repository\CitizenRepository;
 use App\Service\Locksmith;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
@@ -20,17 +22,28 @@ class SemaphoreSubscriber implements EventSubscriberInterface
     private KernelInterface $kernel;
     private Security $security;
     private Locksmith $locksmith;
+    private CitizenRepository $citizenRepository;
 
     /** @var LockInterface[]|null  */
     private array $locks = [];
     private array $lock_data = [];
 
 
-    public function __construct(KernelInterface $kernel, Locksmith $locksmith, Security $security)
+    public function __construct(KernelInterface $kernel, Locksmith $locksmith, Security $security, CitizenRepository $citizenRepository)
     {
         $this->kernel = $kernel;
         $this->locksmith = $locksmith;
         $this->security = $security;
+        $this->citizenRepository = $citizenRepository;
+    }
+
+    /**
+     * Only fetches the town ID instead of using getActiveCitizen(). Loading the citizen entity before the lock has been
+     * acquired would leave the request with outdated citizen data once it is its turn.
+     */
+    private function getActiveTownId(): int {
+        $user = $this->security->getUser();
+        return $user instanceof User ? ($this->citizenRepository->findActiveTownIdByUser( $user ) ?? 0) : 0;
     }
 
     public function lock(ControllerEvent $event) {
@@ -53,7 +66,7 @@ class SemaphoreSubscriber implements EventSubscriberInterface
                 $name = match ( $semaphore->getScope() ) {
                     SemaphoreScope::Global  => $semaphore->getValue(),
                     SemaphoreScope::User    => $semaphore->getValue() . ':{u' . ($this->security->getUser()?->getId() ?? 0) . '}',
-                    SemaphoreScope::Town    => $semaphore->getValue() . ':{t' . ($this->security->getUser()?->getActiveCitizen()?->getTown()?->getId() ?? 0) . '}',
+                    SemaphoreScope::Town    => $semaphore->getValue() . ':{t' . $this->getActiveTownId() . '}',
                     SemaphoreScope::None    => null,
                 };
 

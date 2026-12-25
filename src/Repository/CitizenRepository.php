@@ -8,6 +8,7 @@ use App\Entity\CitizenStatus;
 use App\Entity\Town;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\ORM\NonUniqueResultException;
 
@@ -37,6 +38,24 @@ class CitizenRepository extends ServiceEntityRepository
         } catch (NonUniqueResultException $e) {
             return null;
         }
+    }
+
+    /**
+     * Returns the town ID of a user's active citizen without loading the citizen entity
+     */
+    public function findActiveTownIdByUser(User $user): ?int
+    {
+        $id = $this->createQueryBuilder('c')
+            ->select('IDENTITY(c.town)')
+            ->andWhere('c.user = :user')
+            ->andWhere('c.active = :active')
+            ->setParameter('user', $user)
+            ->setParameter('active', true)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult( AbstractQuery::HYDRATE_SINGLE_SCALAR );
+
+        return $id === null ? null : (int)$id;
     }
 
     public function findActiveByUser(User $user): ?Citizen
