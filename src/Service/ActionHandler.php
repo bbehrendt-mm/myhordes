@@ -423,6 +423,8 @@ class ActionHandler
             if ($mode->thatOrBelow( ActionValidity::Allow ) ) {
 
                 if ($item?->getPoison() === ItemPoisonType::Deadly && $action->getPoisonHandler() === ItemAction::PoisonHandlerConsume) {
+                    // The poisoned item has been consumed, do not leave it to others
+                    $this->inventory_handler->forceRemoveItem( $item );
                     $this->death_handler->kill( $citizen, CauseOfDeath::Poison, $r );
                     $this->entity_manager->persist( $this->log->citizenDeath( $citizen ) );
                     return self::ErrorNone;
