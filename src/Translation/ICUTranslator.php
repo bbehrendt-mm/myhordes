@@ -22,10 +22,29 @@ class ICUTranslator implements TranslatorInterface, TranslatorBagInterface, Loca
 {
     private TranslatorInterface $_decorated;
     private Security $_security;
+    private ?MarkdownConverter $_converter = null;
 
     public function __construct(TranslatorInterface $translator, Security $security) {
         $this->_decorated = $translator;
         $this->_security = $security;
+    }
+
+    /**
+     * Creating the converter is expensive, so it is only done once and then used for all translations
+     */
+    private function getConverter(): MarkdownConverter {
+        if ($this->_converter) return $this->_converter;
+
+        $environment = new Environment([
+            'html_input' => "allow"
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DisallowedRawHtmlExtension());
+        $environment->addExtension(new StrikethroughExtension());
+        $environment->addExtension(new TableExtension());
+        $environment->addExtension(new TaskListExtension());
+
+        return $this->_converter = new MarkdownConverter($environment);
     }
 
     static array $gender_map = [ 0 => 'none', 1 => 'male', 2 => 'female' ];
@@ -94,22 +113,11 @@ class ICUTranslator implements TranslatorInterface, TranslatorBagInterface, Loca
 
 
         if (!$no_md) {
-            $config = [
-                'html_input' => "allow"
-            ];
-            $environment = new Environment($config);
-            $environment->addExtension(new CommonMarkCoreExtension());
-            $environment->addExtension(new DisallowedRawHtmlExtension());
-            $environment->addExtension(new StrikethroughExtension());
-            $environment->addExtension(new TableExtension());
-            $environment->addExtension(new TaskListExtension());
-
             # We put the string in 1 line and replace multiple spaces with only one
             $string = preg_replace("#\n#mi", "", $string);
             $string = preg_replace("# {2,}#mi", " ", $string);
 
-            $converter = new MarkdownConverter($environment);
-            $string = $converter->convert($string);
+            $string = $this->getConverter()->convert($string);
             $string = preg_replace('#<p>(.*)</p>#i', '$1', $string);
             $string = html_entity_decode($string);
         }
