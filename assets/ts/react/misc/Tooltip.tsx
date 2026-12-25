@@ -66,6 +66,9 @@ export const Tooltip = (
 
 let tooltipStack = [];
 
+// Taps that have already been handled by a tooltip in two-tap mode
+const handledTaps = new WeakSet<Event>();
+
 const TooltipImplementation = (
     {forParent = null, children = null,childNodes=[],textContent = null, additionalClasses = [], html = null, onHideTooltip = ()=>{}, onShowTooltip = () => {}}: {
         children?: ReactNode|ReactNode[]|null,
@@ -102,8 +105,10 @@ const TooltipImplementation = (
                 if (pointer) {
                     if (e instanceof PointerEvent && e.pointerType === 'mouse') return;
 
-                    // Center the tooltip below the parent
-                    tooltip.current.style.top  = forParent.getBoundingClientRect().top + forParent.clientHeight + getOffset(tooltip.current) + 'px';
+                    // Center the tooltip below the parent, or above it if there is not enough space below
+                    const top = forParent.getBoundingClientRect().top, offset = getOffset(tooltip.current);
+                    const below = top + forParent.clientHeight + offset, above = top - tooltip.current.clientHeight - offset;
+                    tooltip.current.style.top  = (below + tooltip.current.clientHeight > window.innerHeight && above >= 0 ? above : below) + 'px';
                     tooltip.current.style.left = (window.innerWidth - tooltip.current.clientWidth)/2 + 'px';
 
                 } else if (tooltip.current.dataset.touchtip !== '1') {
@@ -139,6 +144,17 @@ const TooltipImplementation = (
         const fun_tooltip_show = function(pointer: boolean) {
             return function(e: PointerEvent|MouseEvent) {
                 if (pointer && e instanceof PointerEvent && e.pointerType === 'mouse') return;
+
+                // If tooltips are nested, only the innermost one reacts to a tap. Otherwise, they would reset each
+                // other's stage and block every click.
+                if (pointer && $.client.config.twoTapTooltips.get()) {
+                    if (handledTaps.has(e)) return;
+                    handledTaps.add(e);
+
+                    // The tooltip of the previous tap will be hidden, so it must not affect the position
+                    tooltipStack = tooltipStack.filter(t => t.dataset.touchtip !== '1');
+                } else if (!pointer && forParent.querySelector('[data-stage="1"]')) return;
+
                 tooltip.current.style.display = 'block';
                 fun_tooltip_pos(pointer)(e);
                 onShowTooltip( tooltip.current );
