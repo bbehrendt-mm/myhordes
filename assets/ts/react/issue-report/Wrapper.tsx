@@ -322,7 +322,7 @@ const ReportIssueDialog = (props: {
     }, [animateImg]);
 
     return open && <>
-        <dialog ref={dialog}>
+        <dialog ref={dialog} className="contained">
             <div className="modal-title">{props.title}</div>
             {aniFile && <img ref={animatedImage} alt="" src={`data:${aniFile.mime};base64,${aniFile.content}`}/>}
             <form method="dialog" ref={form} onKeyDown={e => {

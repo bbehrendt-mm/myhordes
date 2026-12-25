@@ -77,7 +77,7 @@ const ReportCreatorDialog = (props: {
     }, [open]);
 
     return open && <>
-        <Dialog open={open}>
+        <Dialog open={open} className="contained">
             <div className="modal-title">{props.title}</div>
             <form method="dialog" ref={form} onKeyDown={e => {
                 if (e.key === "enter") confirmDialog();
