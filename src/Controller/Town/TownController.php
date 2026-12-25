@@ -1726,17 +1726,22 @@ class TownController extends InventoryAwareController
      */
     public function generateLastActionText(float|int $time, DateTime $date, int $lastActionTimestamp): string
     {
+        // Compare full dates, as the day number alone is ambiguous when the month changes
+        $day = $date->format('Y-m-d');
+        $today = (new DateTime())->format('Y-m-d');
+        $yesterday = (new DateTime('yesterday'))->format('Y-m-d');
+
         // Less than 1min ago
         if ($time <= 60)
             $lastActionText = $this->translator->trans('vor wenigen Augenblicken', [], 'game');
         // At least 5 hours ago, same day before evening
-        elseif ($time > 18000 && $date->format('d') === (new DateTime())->format('d') && (int)date('H', $lastActionTimestamp) < 19)
+        elseif ($time > 18000 && $day === $today && (int)date('H', $lastActionTimestamp) < 19)
             $lastActionText = $this->translator->trans('heute ' . ((int)date('H', $lastActionTimestamp) < 12 ? 'morgen' : 'nachmittag') . ' um {H}:{i}', [
                 '{H}' => date('H', $lastActionTimestamp),
                 '{i}' => date('i', $lastActionTimestamp),
             ], 'game');
         // Same day, use relative format if no other notation applies
-        elseif ($date->format('d') === (new DateTime())->format('d')) {
+        elseif ($day === $today) {
             // Tableau des unités et de leurs valeurs en secondes
             $times = [
                 3600 => T::__('Stunde(n)', 'game'),
@@ -1757,7 +1762,7 @@ class TownController extends InventoryAwareController
 					$lastActionText = "???";
             }
         } // Yesterday
-        elseif ((int)$date->format('d') === ((int)(new DateTime())->format('d') - 1))
+        elseif ($day === $yesterday)
             $lastActionText = $this->translator->trans('gestern um {H}:{i}', [
                 '{H}' => date('H', $lastActionTimestamp),
                 '{i}' => date('i', $lastActionTimestamp),
