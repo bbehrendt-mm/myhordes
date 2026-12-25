@@ -74,6 +74,10 @@ export const HordesHeaderClockWidget = () => {
         'web-navigation',
         () => {
             if (!duringAttack && timerMs !== null && timerMs <= 0) refreshClock();
+            else if (duringAttack && lastRefreshAt.current && ((new Date()).getTime() - lastRefreshAt.current) > 10000) {
+                lastRefreshAt.current = null;
+                refreshClock();
+            }
             else if ( lastRefreshAt.current && ((new Date()).getTime() - lastRefreshAt.current) > 3600000 ) {
                 lastRefreshAt.current = null;
                 refreshClock();
@@ -84,6 +88,13 @@ export const HordesHeaderClockWidget = () => {
     useEffect(() => {
         refreshClock();
     }, []);
+
+    // The server still reports an attack for some minutes after 'attack-completed' was sent, so keep asking until it is over
+    useEffect(() => {
+        if (!duringAttack) return;
+        const interval = setInterval(() => { if (!document.hidden) refreshClock(); }, 60000);
+        return () => clearInterval(interval);
+    }, [duringAttack]);
 
     useCountdown(
         (clockData?.attack ?? 0) * 1000,
