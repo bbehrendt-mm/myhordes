@@ -685,11 +685,19 @@
             }
 
             const fun_msg_loader = function() {
-                if (loading_msg_list) return;
+                if (loading_msg_list || !msg_list_more) return;
                 loading_msg_list = true;
 
+                const current_more = msg_list_more;
                 let container = document.createElement( 'div' );
                 $.ajax.background().load( container, msg_list_more.getAttribute('x-endless-endpoint'), false, {num: 10, last: parseInt(msg_list_more.getAttribute('x-last-id'))}, function() {
+                    // Another conversation was opened in the meantime, drop the outdated messages
+                    if (!current_more.isConnected) {
+                        loading_msg_list = false;
+                        fun_msg_loader_control();
+                        return;
+                    }
+
                     let messages = container.querySelector('ul.group-conversation');
                     let more = container.querySelector('.pm-endless-more');
 
@@ -710,13 +718,17 @@
                 } );
             }
 
+            // Watch the loading indicator itself, as the scrolling container is not part of this template
+            const msg_list_observer = new IntersectionObserver( entries => {
+                if (entries.some( e => e.isIntersecting )) fun_msg_loader();
+            } );
+
+            // Observing again makes the observer report the current visibility, so loading continues while the indicator is in view
             const fun_msg_loader_control = function() {
+                msg_list_observer.disconnect();
                 if (!msg_list_more) return;
-                const scroll_obj = document.getElementById('pm-right-plane');
-                if (scroll_obj.scrollHeight - scroll_obj.scrollTop <= (scroll_obj.clientHeight + 32))
-                    fun_msg_loader();
+                msg_list_observer.observe(msg_list_more);
             }
-            document.getElementById('pm-right-plane').addEventListener('scroll', fun_msg_loader_control);
 
             document.getElementById('pm-mobile-back-button').addEventListener('click', () => document.getElementById('post-office-mobile-wrapper').classList.remove('panel-2'));
 
