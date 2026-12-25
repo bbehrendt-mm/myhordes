@@ -1557,7 +1557,11 @@ span.defense-broken,div.defense-broken { .icon_div("../img/icons/small_def_broke
     &::before { position: absolute; content: " "; top: 0; left: 27px; right: 28px; height: 3px; background: url(../img/background/box/panel_01.png) 0 -6px repeat-x; }
     &::after { position: absolute; content: " "; bottom: -55px; top: 100%; left: 5px; right: 2px; background: url(../img/background/below_tabs_bg.gif) left top repeat-x; }
   }
-  &.plain { background: url(../img/background/tabs-header-plain.gif) bottom left no-repeat; }
+  &.plain {
+    background: url(../img/background/tabs-header-plain.gif) bottom left no-repeat;
+    // Contain the floating tabs if they need more than one row
+    &::after { content: ""; display: table; clear: both; }
+  }
 
   &.no-top-margin {
     margin-top: 0 !important;
