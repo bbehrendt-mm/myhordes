@@ -1,8 +1,10 @@
 {% extends "ajax/game/town/home/frame.html.twig" %}
 
 {% block home_content %}
+    {# Some complaints count more than once #}
+    {% set num_complaints = complaints|reduce((sum, complaint) => sum + complaint.count, 0) %}
     <div class="row">
-        {{ 'Du hast {num} anonyme Anzeige(n) erhalten.'|trans({'{num}': '<b>' ~ complaints|length ~ '</b>'}, 'game')|raw }}
+        {{ 'Du hast {num} anonyme Anzeige(n) erhalten.'|trans({'{num}': '<b>' ~ num_complaints ~ '</b>'}, 'game')|raw }}
         {% if not citizen.banished %}
             {{'Sollte diese Zahl auf 8 ansteigen, wirst du verbannt!'|trans({}, 'game')}}
         {% endif %}
