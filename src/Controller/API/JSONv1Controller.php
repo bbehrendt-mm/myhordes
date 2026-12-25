@@ -1103,7 +1103,7 @@ class JSONv1Controller extends CoreController {
                 if (is_array($field)) {
                     switch (key($field)) {
                         case "author":
-                            $data_exp['author'] = $this->getAuthorInformation($expedition);
+                            $data_exp['author'] = $this->getAuthorInformation($expedition, $field['author']['fields'] ?? []);
                             break;
                         case "points":
                             $data_exp['points'] = $this->getPointsExpedition($expedition);
@@ -1902,15 +1902,25 @@ class JSONv1Controller extends CoreController {
         return $data;
     }
 
-    private function getAuthorInformation(ExpeditionRoute $expedition): array {
-        $data = [];
-        $data['id'] = $expedition->getOwner()->getUser()->getId();
-        $data['name'] = $expedition->getOwner()->getName();
+    private function getAuthorInformation(ExpeditionRoute $expedition, array $fields = []): array {
+        if (empty($fields)) {
+            $fields = ['id', 'name', 'avatar'];
+        }
 
-        if ($media = $this->mediaService->getSingleMediaForObject( $expedition->getOwner()->getUser(), 'avatar' )) {
-            $data['avatar'] = $media->getSource(200) ?: false;
-        } else {
-            $data['avatar'] = false;
+        $data = [];
+        foreach ($fields as $field) {
+            switch ($field) {
+                case 'id':
+                    $data[$field] = $expedition->getOwner()->getUser()->getId();
+                    break;
+                case 'name':
+                    $data[$field] = $expedition->getOwner()->getName();
+                    break;
+                case 'avatar':
+                    $media = $this->mediaService->getSingleMediaForObject( $expedition->getOwner()->getUser(), 'avatar' );
+                    $data[$field] = $media?->getSource(200) ?: false;
+                    break;
+            }
         }
 
         return $data;
