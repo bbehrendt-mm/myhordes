@@ -3,7 +3,7 @@ import {dataDrivenFunctions} from "./v2/applicator";
 import {SecureStorage} from "./v2/security";
 import {EventConnector} from "./v2/events";
 import {emitSignal} from "./v2/client-modules/Signal";
-import {ServerInducedSignalProps} from "./v2/fetch";
+import {repeatOnNetworkFailure, ServerInducedSignalProps} from "./v2/fetch";
 
 interface ajaxResponse { error: string, success: any }
 interface ajaxCallback { (data: ajaxResponse, code: number): void }
@@ -114,7 +114,7 @@ export default class Ajax {
         if (!existing && !this.known_dynamic_modules.includes( src )) {
             console.debug( 'Loading dynamic JS module: ' + src );
             this.known_dynamic_modules.push(src);
-            fetch( src, {mode:"no-cors"} )
+            repeatOnNetworkFailure( () => fetch( src, {mode:"no-cors"} ) )
                 .then( response => response.ok ? response.text() : new Promise(r=>r(null)) )
                 .then( script => {
                     if (!script) $.html.error(c.errors['dyn_script_no'] + '<br /><code>' + src + '</code>');
@@ -124,6 +124,10 @@ export default class Ajax {
                         $.html.error(c.errors['dyn_script'] + '<br /><code>' + src + ': ' + e.message + '</code>');
                         console.error(e,script);
                     }
+                } ).catch( () => {
+                    // Try again when the next page needs this module
+                    this.known_dynamic_modules = this.known_dynamic_modules.filter( s => s !== src );
+                    if (document.body?.dataset?.deconstructing !== "1") $.html.error(c.errors['net']);
                 } )
         }
     }
