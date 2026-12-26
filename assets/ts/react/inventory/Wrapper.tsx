@@ -384,9 +384,14 @@ const HordesInventoryWrapper = (props: mountProps & {className?: string} &
     const [inventoryA, setInventoryA] = useState<InventoryResponse>(null);
     const [inventoryB, setInventoryB] = useState<InventoryResponse>(null);
 
+    // Counts the transfers, so an inventory requested before a transfer does not overwrite its result
+    const transfers = useRef(0);
+
     useEffect(() => {
         if (!props.inventoryAId || props.inventoryAType === 'none') return;
+        const before = transfers.current;
         api.current.inventory( props.inventoryAId ).then(r => {
+            if (before !== transfers.current) return setInternalETag(e => e+1);
             setInventoryA(r);
             setCache(props.inventoryAId, r)
         });
@@ -394,7 +399,9 @@ const HordesInventoryWrapper = (props: mountProps & {className?: string} &
 
     useEffect(() => {
         if (!props.inventoryBId || props.inventoryBType === 'none') return;
+        const before = transfers.current;
         api.current.inventory( props.inventoryBId ).then(r => {
+            if (before !== transfers.current) return setInternalETagB(e => e+1);
             setInventoryB(r);
             setCache(props.inventoryBId, r)
         });
@@ -436,6 +443,7 @@ const HordesInventoryWrapper = (props: mountProps & {className?: string} &
         if (theftMode) mod = 'theft';
 
         api.current.transfer( item, from, to, direction, mod ).then(s => {
+            transfers.current++;
             emitSignal<InventoryTransferSignalProps>('item-transfer', { item, from, to, direction, response: s })
 
             // Update individual inventories
