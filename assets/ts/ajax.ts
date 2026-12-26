@@ -95,6 +95,13 @@ export default class Ajax {
         return r;
     }
 
+    /**
+     * Safari cancels all pending requests when the player leaves or reloads the page. This is not a connection problem.
+     */
+    private page_is_closing(): boolean {
+        return document.body?.dataset?.deconstructing === '1';
+    }
+
     private prepareURL(url: string): string {
         if (url.slice(0,4) !== 'http' && url.slice(0,this.base.length) !== this.base) url = this.base + url;
         return url;
@@ -499,7 +506,7 @@ export default class Ajax {
             if (!no_loader) $.html.removeLoadStack();
         });
         request.addEventListener('error', function(e) {
-            if (!no_error) alert('Error loading page.');
+            if (!no_error && !ajax_instance.page_is_closing()) alert('Error loading page.');
             if (!no_loader) $.html.removeLoadStack();
         });
         request.open('POST', url);
@@ -532,8 +539,8 @@ export default class Ajax {
             if (!no_loader) $.html.removeLoadStack();
         });
         request.addEventListener('error', function(e) {
-            if (!no_error) alert('Error transferring data.');
-            else callback(this.response, 1 );
+            if (no_error) callback(this.response, 1 );
+            else if (!ajax_instance.page_is_closing()) alert('Error transferring data.');
             if (!no_loader) $.html.removeLoadStack();
         });
         request.open('POST', url);
