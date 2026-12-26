@@ -91,7 +91,8 @@ export default class VaultServiceModule extends ServiceModule {
                             this.qv = r.v;
                             this.ql = r.l;
 
-                            return this.writeToStorage(t, r)
+                            // The data has already been delivered, so a failure to store it does not matter
+                            return this.writeToStorage(t, r).catch(e => Console.warn('Vault storage failure', e));
                         })
                         .then( () => this.defaultDelay = Math.max(15, this.defaultDelay - 1000) )
                         .catch(e => {
@@ -112,7 +113,7 @@ export default class VaultServiceModule extends ServiceModule {
 
     fetchFromStorage(request: DataRequest): Promise<DataRequest|null> {
         return new Promise((resolve) => {
-            getMany(request.ids.map(i => `v::${request.storage}::${this.qv}::${this.ql}::${i}`), this.store).then(entries => {
+            Promise.resolve().then(() => getMany(request.ids.map(i => `v::${request.storage}::${this.qv}::${this.ql}::${i}`), this.store)).then(entries => {
                 const found = entries.filter(v => typeof v === "object" && v?.id);
                 if (found.length === 0) resolve(request);
                 else {
@@ -128,6 +129,10 @@ export default class VaultServiceModule extends ServiceModule {
 
                     resolve(request.ids.length > 0 ? request : null);
                 }
+            }).catch(e => {
+                // The local storage is not available, fetch everything from the server
+                Console.warn('Vault storage failure', e);
+                resolve(request);
             })
         })
     }
@@ -181,6 +186,7 @@ export default class VaultServiceModule extends ServiceModule {
             if (payload.ids.length === 0) return;
 
             const ports = (!event.data.for) ? event.ports : this.ports([], event.data.for);
+            if (!ports[0]) return; // The client is already gone
 
             const data = {
                 storage: message,

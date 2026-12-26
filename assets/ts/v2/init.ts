@@ -32,9 +32,11 @@ export function sharedWorkerCall(request: string, args: object = {}): Promise<an
         if (window.mhWorkerSetup && !window.mhWorker && window.mhWorkerSetupShim && !window.mhWorkerShim) reject(null);
         window.transferTable.push(resolve);
         const payload = {...args, request, for: window.mhWorkerIdList, to: `${window.transferTable.length - 1}`};
-        if (window.mhWorkerSetup && window.mhWorker)
+        // Calls can only be answered once the worker has assigned an ID to this page, so keep them in the queue until then
+        const connected = window.mhWorkerIdList.length > 0;
+        if (connected && window.mhWorkerSetup && window.mhWorker)
             window.mhWorker.port.postMessage( payload )
-        else if (window.mhWorkerSetupShim && window.mhWorkerShim)
+        else if (connected && window.mhWorkerSetupShim && window.mhWorkerShim)
             document.getElementById('_shared_shim_incoming')?.dispatchEvent(new CustomEvent('__message', {detail: payload}));
         else {
             if (!window.mhWorkerQueue) window.mhWorkerQueue = [];
@@ -55,7 +57,8 @@ export function sharedWorkerMessageHandler(connection: string = null, message: s
 
 async function initLive() {
     require('string.prototype.matchall').shim();
-    await initServiceWorker();
+    // The service worker is only needed for push notifications, so the page must also work without it (e.g. private mode)
+    initServiceWorker().catch(e => Console.error('Service worker could not be initialized.', e));
     const shared = await initSharedWorker();
 
     if (!shared) {
@@ -83,7 +86,7 @@ async function initServiceWorker(): Promise<boolean> {
     }
 
     (await navigator.serviceWorker.getRegistrations()).forEach(registration => {
-        if (registration.active.scriptURL !== serviceLoaderFile)
+        if (registration.active && registration.active.scriptURL !== serviceLoaderFile)
             Console.debug(`Found outdated service worker '${registration.active.scriptURL}'.`);
     });
 
@@ -128,6 +131,13 @@ async function initSharedWorker(): Promise<boolean> {
         handleSharedWorkerResponse(e.data);
     })
     window.mhWorker = mhWorker;
+    mhWorker.addEventListener('error', () => {
+        // Use the shim if the script of the shared worker could not be loaded
+        if (window.mhWorkerIdList.length > 0 || window.mhWorkerShim) return;
+        console.warn('Could not load shared worker. Attempting fallback to shim');
+        window.mhWorker = null;
+        initSharedWorkerShim().catch(e => Console.error('Shared worker shim could not be loaded.', e));
+    });
     window.addEventListener('beforeunload', () => {
         window.mhWorkerIdList.forEach(id => mhWorker.port.postMessage({request: 'worker.disconnect', id}));
         window.mhWorkerIdList = [];
