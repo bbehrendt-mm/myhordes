@@ -28,12 +28,22 @@ readonly class ResponseSubscriber implements EventSubscriberInterface
     }
 
     /**
+     * Pages that are loaded by the client are only fragments, but they share their URL with the full page. If the browser
+     * stores a fragment, it may later show it in place of the full page, for example when going back in the history.
+     */
+    public function preventFragmentCaching(ResponseEvent $event): void
+    {
+        if ($event->getRequest()->headers->get('X-Request-Intent') === 'WebNavigation')
+            $event->getResponse()->headers->addCacheControlDirective('no-store');
+    }
+
+    /**
      * @inheritDoc
      */
     public static function getSubscribedEvents(): array
     {
         return [
-            KernelEvents::RESPONSE   => ['attachSignals', -100],
+            KernelEvents::RESPONSE   => [['attachSignals', -100], ['preventFragmentCaching', -100]],
         ];
     }
 }
