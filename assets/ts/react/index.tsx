@@ -423,7 +423,7 @@ export abstract class ReactDialogMounter<PropDef extends object> extends BaseMou
                 else reject();
             }
 
-            if (document.readyState !== "complete")
+            if (document.readyState === "loading")
                 document.addEventListener('DOMContentLoaded', fetchActivator)
             else fetchActivator();
         })
