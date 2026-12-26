@@ -128,6 +128,10 @@ class RuinExplorationController extends AbstractController implements HookedInte
         ];
     }
 
+    private static function renderPositionId(RuinZone $zone, RuinExplorerStats $stats): string {
+        return "{$stats->getId()}/{$zone->getId()}";
+    }
+
     protected function renderStatus(RuinZone $zone, RuinExplorerStats $stats): array {
         $guide = $stats->getCitizen()->hasRole('guide');
         $exitZone = null;
@@ -165,7 +169,7 @@ class RuinExplorationController extends AbstractController implements HookedInte
         ];
 
         return [
-            'rid' => "{$stats->getId()}/{$zone->getId()}",
+            'rid' => self::renderPositionId($zone, $stats),
             'timeout' => max(0, $stats->getTimeout()->getTimestamp() - time() - $grace_offset),
             'paused' => $in_grace,
             'grace' => $grace_offset,
@@ -200,6 +204,10 @@ class RuinExplorationController extends AbstractController implements HookedInte
     public function explore_move(JSONRequestParser $parser): JsonResponse {
         $ruinZone = $this->getCurrentRuinZone();
         $ex = $this->getActiveCitizen()->activeExplorerStats();
+
+        // Reject the movement if the client shows an outdated position (e.g. the response to the last movement got lost)
+        if ($parser->get('from', self::renderPositionId($ruinZone, $ex)) !== self::renderPositionId($ruinZone, $ex))
+            return new JsonResponse(['error' => BeyondController::ErrorNotReachableFromHere], Response::HTTP_CONFLICT);
 
         if ($ruinZone->getZombies() > 0 && !$ex->getEscaping())
             return new JsonResponse([], Response::HTTP_CONFLICT);
