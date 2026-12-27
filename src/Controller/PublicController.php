@@ -921,7 +921,7 @@ class PublicController extends CustomAbstractController
             if ($latest) return $this->redirectToRoute('public_changelog', ['id' => $latest->getId()]);
         }
 
-        if (!$changelog) $this->redirectToRoute( 'public_welcome' );
+        if (!$changelog) return $this->redirectToRoute( 'public_welcome' );
 
         if ($changelog->getLang() !== $lang) {
             $lang_changelog = $this->entity_manager->getRepository(Changelog::class)->findOneBy(['lang' => $lang, 'version' => $changelog->getVersion()]);
