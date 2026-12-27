@@ -26,6 +26,7 @@ use App\Entity\Zone;
 use App\Entity\ZonePrototype;
 use App\Entity\ZoneTag;
 use App\Enum\Configuration\TownSetting;
+use App\Enum\EventStages\BuildingValueQuery;
 use App\Enum\ExternalAPIError;
 use App\Enum\ExternalAPIInterface;
 use App\Service\ActionHandler;
@@ -929,7 +930,7 @@ class JSONv1Controller extends CoreController {
             $this->inventory_handler->countSpecificItems($this->town->getBank(), $this->inventory_handler->resolveItemProperties('defence'), false,
                                                          false, false);
 
-        $guardian_bonus = $this->town_handler->getBuilding($this->town, 'small_watchmen_#00', true) ? 15 : 5;
+        $guardian_bonus = $this->events->queryTownParameter( $this->town, BuildingValueQuery::GuardianDefenseBonus );
 
 
         foreach ($fields as $field) {
@@ -982,7 +983,7 @@ class JSONv1Controller extends CoreController {
                         break;
                     case "bonus":
                         if ($def->overall_scale > 1) {
-                            $data[$field] = 1 - $def->overall_scale;
+                            $data[$field] = round($def->overall_scale - 1, 2);
                         }
                         break;
                     case "guardiansInfos":
