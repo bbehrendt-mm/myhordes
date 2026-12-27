@@ -216,6 +216,14 @@ class SanitizeTownConfigAction
         };
         if ($well_preset !== null) $rules['wellPreset'] = $well_preset;
 
+        $exploration_timing_preset = match (Arr::get( $rules, 'times.exploration.normal' )) {
+            '+3min' => 'low',
+            '+6min' => 'long',
+            '+8min' => 'extra-long',
+            default => null
+        };
+        if ($exploration_timing_preset !== null) $rules['explorableTimingPreset'] = $exploration_timing_preset;
+
         $map_preset = match (true) {
             ($rules['map'] ?? null) === null && ($rules['ruins'] ?? null) === null && ($rules['explorable_ruins'] ?? null) === null => null,
             ($rules['map']['min'] ?? null) === 12 && ($rules['map']['max'] ?? null) === 14 && ($rules['ruins'] ?? null) === 7 && ($rules['explorable_ruins'] ?? null) === 0 => 'small',
@@ -458,6 +466,7 @@ class SanitizeTownConfigAction
                 case 'low':
                     $conf['times']['exploration']['normal'] = '+3min';
                     $conf['times']['exploration']['collec'] = '+5min30sec';
+                    break;
                 case 'normal':
                     $tc = $this->conf->getTownConfigurationByType( $base )->getData();
                     $conf['times']['exploration']['normal'] = $tc['times']['exploration']['normal'] ?? '+5min';
