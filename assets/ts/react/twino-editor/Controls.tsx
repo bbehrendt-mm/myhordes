@@ -468,16 +468,14 @@ const ControlButtonInsertQuote = () => {
             after = ` ${after}`;
 
         let insert: string;
-        let offset = 7;
 
         if (selected.current) {
             insert = selected.current.id < 0
                 ? `[quote=${selected.current.name.replaceAll(/[\[\]=]/gi, '')}]${inner}[/quote]`
                 : `[quote=@${selected.current.name.replaceAll(/[^\w_]/gi, '')}:${selected.current.id}]${inner}[/quote]`;
-            offset = selected.current.id < 0
-                ? 8 + selected.current.name.replaceAll(/[\[\]=]/gi, '').length
-                : 14 + selected.current.name.replaceAll(/[^\w_]/gi, '').length;
         } else insert = `[quote]${inner}[/quote]`;
+
+        const offset = insert.indexOf(']') + 1;
 
         globals.setField('body', `${before}${insert}${after}`);
         // should be set to after the open tag and before the end tag
