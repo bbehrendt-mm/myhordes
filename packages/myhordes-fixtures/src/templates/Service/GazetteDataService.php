@@ -475,6 +475,7 @@ class GazetteDataService implements FixtureProcessorInterface {
                 'fot' => GazetteEntryTemplate::FollowUpTypeBad,
                 'variableTypes'=>[
                     ['type'=>"num",'name'=>'deaths'],
+                    ['type'=>"num",'name'=>'attack'],
                 ],
             ],
             ['text'=>'Getrocknete Blutlachen entwürdigten heute Morgen unsere stolze Stadt. Die Horde hat uns eine Lehre erteilt und uns gemahnt, in unseren Bemühungen nicht nachzulassen.',
@@ -2189,7 +2190,7 @@ class GazetteDataService implements FixtureProcessorInterface {
                 'variableTypes'=>[
                     ['type'=>"citizen",'name'=>'cadaver1'],
                     ['type'=>"transString",'from'=>'gazette','name'=>'location'],
-                    ['type'=>"transString",'from'=>'gazette','name'=>'bodypart'],
+                    ['type'=>"transString",'from'=>'gazette','name'=>'bodyPart'],
                     ['type'=>"citizen", 'name'=>'citizen1'],
                 ],
             ],

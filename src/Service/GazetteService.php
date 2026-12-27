@@ -257,7 +257,8 @@ class GazetteService
                     ] );
                     break;
                 case 'bodypart':
-                    $variables['bodypart'] = $this->rand->pick( [
+                case 'bodyPart':
+                    $variables[$name] = $this->rand->pick( [
                         T::__('einen Wirbel','gazette'),T::__('Gehirnstückchen','gazette'),T::__('eine halbe Niere','gazette'),
                         T::__('zwei Backenzähne','gazette'),T::__('einen Augapfel','gazette'),T::__('einen Daumen','gazette'),
                     ] );
@@ -463,7 +464,7 @@ class GazetteService
                 case CauseOfDeath::ChocolateCross:
                     $type = GazetteEntryTemplate::TypeGazetteMultiChocolateCross; break;
                 case CauseOfDeath::Haunted:
-                    $type = GazetteEntryTemplate::RequiresMultipleRedSouls; break;
+                    $type = GazetteEntryTemplate::TypeGazetteMultiRedSoul; break;
                 case CauseOfDeath::GhulEaten:
                     $type = GazetteEntryTemplate::TypeGazetteMultiGhulEaten; break;
                 case CauseOfDeath::GhulBeaten:
