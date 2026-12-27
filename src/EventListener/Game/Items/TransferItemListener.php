@@ -367,6 +367,8 @@ final class TransferItemListener implements ServiceSubscriberInterface
     }
 
     public function onPreHandleSoulPickup( TransferItemEvent $event ): void {
+        if ($event->hasError()) return;
+
         if ($event->type_to->isRucksack() && $event->item->getPrototype()->getName() == 'soul_red_#00' && $event->to->getCitizen()?->getZone()) {
             $target_citizen = $event->to->getCitizen();
 
