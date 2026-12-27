@@ -338,7 +338,7 @@ const IdentitySelection = (props: OnboardingIdentityPayloadProps) => {
     const inputRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
-        props.setPayload(false);
+        if (!props.setting) props.setPayload(false);
     }, []);
 
     return <div className="row-flex v-center">
@@ -347,6 +347,7 @@ const IdentitySelection = (props: OnboardingIdentityPayloadProps) => {
         </div>
         <div className="padded cell rw-9">
             <input type="text" id="onb_citizen_identity" ref={inputRef} maxLength={22} minLength={4}
+                   defaultValue={props.setting ? props.setting.name : ''}
                    data-disabled={globals.disabled ? 'disabled' : ''}
                    onKeyUp={() => {
                        const l = inputRef.current.value.length;
