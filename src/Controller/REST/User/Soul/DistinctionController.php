@@ -130,13 +130,15 @@ class DistinctionController extends CustomAbstractCoreController
 
         $top3 = null;
         if ($source === 'soul') {
-            $natural_top3 = array_slice( array_keys( $picto_db ), 0, 3);
-            while(count($natural_top3) < 3) $natural_top3[] = null;
-
             $user_top3 = array_values(array_slice($user->getSetting( UserSetting::DistinctionTop3 ), 0, 3));
             while(count($user_top3) < 3) $user_top3[] = null;
 
-            $top3 = array_map( fn($u,$n) => (($picto_db[$u] ?? null) ? $u : null) ?? $n ?? null, $user_top3, $natural_top3 );
+            $top3 = array_map( fn($u) => ($picto_db[$u] ?? null) ? $u : null, $user_top3 );
+
+            // Fill empty slots with pictos that have not been selected yet
+            $natural_top3 = array_diff( array_keys( $picto_db ), array_filter( $top3 ) );
+            foreach ($top3 as &$slot) $slot ??= array_shift( $natural_top3 );
+            unset($slot);
         }
 
         return new JsonResponse([
