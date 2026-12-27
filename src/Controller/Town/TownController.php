@@ -1620,7 +1620,7 @@ class TownController extends InventoryAwareController
             foreach ($home->getChest()->getItems() as $item)
                 $this->inventory_handler->forceMoveItem($citizen->getTown()->getBank(), $item);
 
-            $msg = [ $this->translator->trans('Du hast das Haus von <strong>✝ {citizen}</strong> vollständig zerlegt. Alle Gegenstände aus dessen Truhe wurden in der Bank deponiert.', ['{citizen}' => $home->getCitizen()->getUser()->getName()], 'game') ];
+            $msg = [ $this->translator->trans('Du hast das Haus von <strong>✝ {citizen}</strong> vollständig zerlegt. Alle Gegenstände aus dessen Truhe wurden in der Bank deponiert.', ['{citizen}' => $home->getCitizen()->getName()], 'game') ];
             if ($has_recycled)
                 $msg[] = $this->translator->trans('Die Stadt hat zudem folgende Resourcen zurückgewinnen können: {item_list}', [
                     '{item_list}' => implode(' ', $item_list)
@@ -1631,7 +1631,7 @@ class TownController extends InventoryAwareController
             $this->addFlash('notice', implode('<hr/>',$msg));
             $this->entity_manager->persist($this->log->houseRecycled($home->getCitizen(), $item_list_p));
         } else
-            $this->addFlash('notice', $this->translator->trans('Du hast <strong>1AP</strong> aufgewendet, um das Haus von <strong>✝ {citizen}</strong> zu recyclen. Die Arbeiten sind noch nicht abgeschlossen...', ['{citizen}' => $home->getCitizen()->getUser()->getName()], 'game'));
+            $this->addFlash('notice', $this->translator->trans('Du hast <strong>1AP</strong> aufgewendet, um das Haus von <strong>✝ {citizen}</strong> zu recyclen. Die Arbeiten sind noch nicht abgeschlossen...', ['{citizen}' => $home->getCitizen()->getName()], 'game'));
 
         $this->entity_manager->persist($c);
         $this->entity_manager->persist($citizen);
