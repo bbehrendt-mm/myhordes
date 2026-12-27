@@ -84,7 +84,7 @@ final class ContentReportEventListener implements ServiceSubscriberInterface
     private function getTitle( string $class, ContentReportEvent $event, ?string $lang = null ): string {
         return match( $class ) {
             Post::class => $this->getService(TranslatorInterface::class)->trans( 'Ein Forenpost wurde gemeldet.', [], 'global', $lang ),
-            PrivateMessage::class, $this->getService(TranslatorInterface::class)->trans( 'Eine Stadt-PN wurde gemeldet.', [], 'global', $lang ),
+            PrivateMessage::class => $this->getService(TranslatorInterface::class)->trans( 'Eine Stadt-PN wurde gemeldet.', [], 'global', $lang ),
             BlackboardEdit::class => $this->getService(TranslatorInterface::class)->trans( 'Ein Eintrag auf dem Schwarzen Brett wurde gemeldet.', [], 'global', $lang ),
             CitizenRankingProxy::class => match ($event->report->getSpecification()) {
                 AdminReportSpecification::None => '',
