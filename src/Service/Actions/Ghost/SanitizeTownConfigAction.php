@@ -350,14 +350,15 @@ class SanitizeTownConfigAction
                     $conf['explorable_ruins'] = $tc['explorable_ruins'] ?? 0;
                     break;
                 case 'normal':
-                    $tc = $this->conf->getTownConfigurationByType( $base )->getData();
+                    // Small towns do not have a map of normal size
+                    $tc = $this->conf->getTownConfigurationByType( $base->is( TownClass::EASY ) ? TownClass::DEFAULT : $base )->getData();
                     $conf['map']['min'] = $tc['map']['min'] ?? 25;
                     $conf['map']['max'] = $tc['map']['max'] ?? 27;
                     $conf['ruins'] = $tc['ruins'] ?? 20;
                     $conf['explorable_ruins'] = $tc['explorable_ruins'] ?? 1;
                     break;
                 case 'large':
-                    $tc = $this->conf->getTownConfigurationByType( $base )->getData();
+                    $tc = $this->conf->getTownConfigurationByType( $base->is( TownClass::EASY ) ? TownClass::DEFAULT : $base )->getData();
                     $conf['map']['min'] = 32;
                     $conf['map']['max'] = 35;
                     $conf['ruins'] = 30;
