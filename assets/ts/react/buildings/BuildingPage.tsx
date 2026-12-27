@@ -27,6 +27,7 @@ export interface BuildingPageGlobal {
 
     viewMode: "normal"|"needed",
     updateBuilding: (building: Building) => void,
+    onVoted: () => void,
     selectedBuilding: {
         value: Building|null,
         setValue: (value: Building|null) => void,
@@ -47,6 +48,7 @@ export const HordesBuildingPageWrapper = (props: mountPageProps) => {
     const [itemCount, setItemCount] = useState<{[p: number]: number}>( {} );
 
     const [currentBuilding, setCurrentBuilding] = useState<Building>( null );
+    const [voted, setVoted] = useState<boolean>( false );
     const [currentViewMode, setCurrentViewMode] = useState<"normal"|"needed">( $.client.config.showShortConstrList.get() ? 'needed' : 'normal' );
 
     const getItemPrototypeIDs = (b: Building[]): number[] => [
@@ -93,7 +95,10 @@ export const HordesBuildingPageWrapper = (props: mountPageProps) => {
             //.finally(() => setLoading(false));
     }, [props.etag]);
 
+    useEffect(() => setVoted(false), [props.etag, props.canVote]);
+
     const loaded = strings && buildings;
+    const canVote = props.canVote && !voted;
 
     const root_buildings = buildings?.buildings
         ?.filter(b => (vaultData ?? {})[b.p] && vaultData[b.p].parent === null)
@@ -110,6 +115,7 @@ export const HordesBuildingPageWrapper = (props: mountPageProps) => {
         {
             ...props, api: api.current, strings, buildings, vault: vaultData, itemVault: itemVaultData, itemCount,
             viewMode: currentViewMode,
+            canVote, onVoted: () => setVoted(true),
             updateBuilding: (building: Building) => {
                 const list = [...(buildings?.buildings ?? [])];
                 const existing = list.findIndex(b => b.i === building.i);
@@ -130,7 +136,7 @@ export const HordesBuildingPageWrapper = (props: mountPageProps) => {
             selectedBuilding: { value: currentBuilding, setValue: setCurrentBuilding },
         }
     }>
-        { props.canVote && strings && <div className="hero-help">{strings.page.vote.help}</div> }
+        { canVote && strings && <div className="hero-help">{strings.page.vote.help}</div> }
 
         { (!loaded || root_buildings.length === 0) && <div className="loading" /> }
 
@@ -277,7 +283,10 @@ const BuildingInfos= (props: BuildingCompleteProps & {level: number}) => {
                             .vote(props.building.i)
                             .then(m => {
                                 if (m.message) $.html.message( m.success ? 'notice' : 'error', m.message );
-                                if (m.building) globals.updateBuilding(m.building);
+                                if (m.building) {
+                                    globals.updateBuilding(m.building);
+                                    globals.onVoted();
+                                }
                             })
                 }}
             >
