@@ -449,7 +449,7 @@ class InventoryController extends CustomAbstractCoreController
             if (($error = $this->processEventChainUsing( $ef, $ed, $em, $response,
                                                          $ef->gameInteractionEvent( TransferItemEvent::class )->setup($current_item, $citizen, $inventory, $target_inventory, match (true) {
                                                              $mod === 'theft' => TransferItemModality::BankTheft,
-                                                             ($mod === 'hide' && $hide_should_succeed) => TransferItemModality::HideItem,
+                                                             $mod === 'hide' => TransferItemModality::HideItem,
                                                              default => TransferItemModality::None
                                                          }, $this->conf->getTownConfiguration($citizen->getTown())->get(TownSetting::OptModifierCarryExtraBag) ? [ TransferItemOption::AllowExtraBag ] : [] )
                     , autoFlush: false, error_messages: $error_messages, lastEvent: $event )) !== null)

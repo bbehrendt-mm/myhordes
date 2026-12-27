@@ -394,11 +394,17 @@ final class TransferItemListener implements ServiceSubscriberInterface
         }
     }
 
+    private function hasHidingWitnesses( TransferItemEvent $event ): bool {
+        return !$event->town->getChaos() && $event->actor->getZone()?->getCitizens()->exists( fn(int $_, Citizen $c) => !$c->getBanished() );
+    }
+
     public function onTransferItem( TransferItemEvent $event ): void {
         if (!$event->hasError()) {
             if ($event->to) {
                 $this->getService(InventoryHandler::class)->forceMoveItem($event->to, $event->item);
-                $event->item->setHidden($event->modality === TransferItemModality::HideItem && $event->type_to === TransferItemType::Local);
+                // Hidden items remain hidden until the log has been handled when they are picked up, see onPostHandleHiddenPickup
+                if (!$event->type_to->isRucksack())
+                    $event->item->setHidden($event->modality === TransferItemModality::HideItem && $event->type_to === TransferItemType::Local && !$this->hasHidingWitnesses($event));
             }
             else $this->getService(InventoryHandler::class)->forceRemoveItem( $event->item );
             $event->markModified()->shouldPersist();
@@ -444,9 +450,7 @@ final class TransferItemListener implements ServiceSubscriberInterface
             }
             // We're trying to hide an item
             elseif ($hide && $event->type_to === TransferItemType::Local) {
-                $others = false;
-                if (!$event->town->getChaos() && $target_citizen->getZone()) foreach ($target_citizen->getZone()->getCitizens() as $c) if (!$c->getBanished()) $others = true;
-                if ($others) {
+                if ($this->hasHidingWitnesses($event)) {
                     $this->getService(EntityManagerInterface::class)->persist($this->getService(LogTemplateHandler::class)->beyondItemLog($target_citizen, $event->item->getPrototype(), true, $event->item->getBroken(), true));
                     $event->markModified()->shouldPersist();
                 }
