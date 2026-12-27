@@ -278,6 +278,9 @@ class InventoryAwareController extends CustomAbstractController
 
             case ItemTargetDefinition::ItemFriendshipXPType:
 
+                // Sharing experience costs 5 points
+                if ($this->userUnlockableService->getHeroicExperience( $this->getActiveCitizen()->getUser() ) < 5) break;
+
                 foreach ($this->getActiveCitizen()->getTown()->getCitizens() as $citizen)
                     if ($citizen !== $this->getActiveCitizen() && $citizen->getAlive() && $citizen->getZone() === $this->getActiveCitizen()->getZone()) {
 
@@ -806,6 +809,9 @@ class InventoryAwareController extends CustomAbstractController
                 if (!$player) return false;
 
                 if (!$player->getAlive() || $player?->getTown()?->getId() !== $this->getActiveCitizen()->getTown()->getId() || $player->getZone() !== $this->getActiveCitizen()->getZone() || $player === $this->getActiveCitizen() )
+                    return false;
+
+                if ($this->userUnlockableService->getHeroicExperience( $this->getActiveCitizen()->getUser() ) < 5)
                     return false;
 
                 $this->userUnlockableService->hasRecordedHeroicExperienceFor(
