@@ -940,11 +940,6 @@
 
         $.html.forEach('#setting_browser_forceScreenWidth', e => e.value = ('' + $.client.config.forceScreenWidth.get()));
         $.html.addEventListenerAll('#setting_browser_forceScreenWidth', 'change', function(e,elem) {
-            const old_classes = document.body.classList;
-            old_classes.forEach(c => {
-                if (c.substring(0,11) === 'forum-font-') document.body.classList.remove(c);
-            });
-
             $.html.setScreenWidth(parseInt('' + elem.value));
             $.client.config.forceScreenWidth.set(parseInt('' + elem.value));
             confirmConfig();
