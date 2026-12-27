@@ -964,8 +964,8 @@ class TownController extends InventoryAwareController
         $cc = 0;
         foreach ($townCitizens as $citizen)
             if ($citizen->getId() !== $activeCitizen->getId() && $citizen->getAlive() && !$citizen->getZone()) $cc++;
-        $town = $activeCitizen->getTown();
-        $cc = (float)$cc / (float)count($this->town_handler->get_alive_citizens($town)); // Completely arbitrary
+        // Must match the actual calculation in InventoryAwareController::generic_devour_api; the victim is not a witness
+        $cc = (float)max(0, $cc - 1) / (float)$activeCitizen->getTown()->getPopulation();
 
         return $this->render( 'ajax/game/town/citizen.html.twig', $this->addDefaultTwigArgs('citizens', [
             'citizens' => $citizenInfos,
