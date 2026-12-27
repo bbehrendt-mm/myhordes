@@ -10,7 +10,7 @@
         {% include 'ajax/soul/badges.html.twig' with {badger: app.user} %}
         <div class="cell rw-12 center skills">
 
-            {% if skills and steps is not empty %}
+            {% if skills %}
                 {% if steps is not empty %}
                     <hordes-progress-bar data-animate-from="0" data-animate-to="{{progress}}" data-xp="1" data-step="{{ steps|join(',') }}"></hordes-progress-bar>
                 {% else %}
@@ -19,7 +19,7 @@
                 <span class="small">{{ 'Du verfügst aktuell über <strong>{xp} Punkte</strong> an Heldenerfahrung.'|trans({xp: progress},'game')|raw }}</span>
                 <br/>
                 <div class="inline flex middle">
-                    {% if steps is not empty and progress > steps[0] %}
+                    {% if steps is not empty and progress >= steps[0] %}
                         <img src="{{ asset('build/images/icons/small_hero_up.gif') }}" alt="" />
                         <span class="small bold">{{ 'Du kannst eine neue {heroskill_link}!'|trans({heroskill_link: '<a href="#" x-ajax-href="' ~ path('soul_heroskill') ~ '">' ~ ('Heldenfähigkeit freigeschaltet'|trans({},'game')) ~ '</a>'},'game')|raw }}</span>
                     {% else %}
