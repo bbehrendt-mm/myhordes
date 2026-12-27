@@ -1322,7 +1322,7 @@ class MessageGlobalPMController extends MessageController
             foreach ($overwrite_user as $user)
                 $perm->associate( $user, $pg, UserGroupAssociation::GroupAssociationTypePrivateMessageMember );
         else {
-            $perm->associate( $this->getUser(), $pg, UserGroupAssociation::GroupAssociationTypePrivateMessageMember );
+            $perm->associate( $this->getUser(), $pg, UserGroupAssociation::GroupAssociationTypePrivateMessageMember, ref1: $pg->getRef1() );
             $overwrite_user = [$this->getUser()];
         }
 
