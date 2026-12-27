@@ -213,9 +213,9 @@ final class CitizenChanceQueryListener implements ServiceSubscriberInterface
 
         if ($event->woundChance <= 0.25) {
             $hint[] = $trans->trans("Du fühlst dich großartig.", [], 'game');
-        } else if (0.25 < $event->woundChance && $event->woundChance < 0.50) {
+        } else if (0.25 < $event->woundChance && $event->woundChance <= 0.50) {
             $hint[] = $trans->trans("Du bist eingeschüchtert von der Zahl der Zombies, die du siehst. Du hoffst, dass du keinen Arm oder ein Bein verlierst.", [], 'game');
-        } else if (0.50 < $event->woundChance && $event->woundChance < 0.75) {
+        } else if (0.50 < $event->woundChance && $event->woundChance <= 0.75) {
             $hint[] = $trans->trans("Du bist eingeschüchtert von der Zahl der Zombies, die du siehst. Du bist vorbereitet, Gliedmaßen zu verlieren, aber hoffentlich nicht deinen Kopf...", [], 'game');
         } else {
             $hint[] = $trans->trans("Du bist eingeschüchtert von der Zahl der Zombies, die du siehst. Du hoffst, dass es noch Verbandszeug in der Bank gibt...", [], 'game');
@@ -223,9 +223,9 @@ final class CitizenChanceQueryListener implements ServiceSubscriberInterface
 
         if ($event->terrorChance <= 0.25) {
             $hint[] = $trans->trans("Selbst wenn du dir vorstellst, was dich heute Abend erwartet, bleibst du zumindest ein wenig gelassen.", [], 'game');
-        } else if (0.25 < $event->terrorChance && $event->terrorChance < 0.50) {
+        } else if (0.25 < $event->terrorChance && $event->terrorChance <= 0.50) {
             $hint[] = $trans->trans("Du spürst die Aufregung. Es wird eine gruselige Nacht werden.", [], 'game');
-        } else if (0.50 < $event->terrorChance && $event->terrorChance < 0.75) {
+        } else if (0.50 < $event->terrorChance && $event->terrorChance <= 0.75) {
             $hint[] = $trans->trans("Du versuchst, deine Gedanken positiv zu halten, aber dir kommt nur der Tod in den Sinn... Glücklich! Es wird eine lange Nacht werden.", [], 'game');
         } else {
             $hint[] = $trans->trans("Der Anblick der Zombies, die sich den Festungsmauern nähern, versetzt dich in Panik.", [], 'game');
