@@ -122,7 +122,7 @@ class MessageGlobalPMController extends MessageController
         $entries = [];
         $this->render_group_associations( $em->getRepository(UserGroupAssociation::class)->getUnreadPMsByUser($user, $cutoff), $entries );
         $this->render_announcements( $em->getRepository(Announcement::class)->getUnreadByUser($user, $this->getUserLanguage(), $cutoff), $entries );
-        $this->render_directNotifications( $dm_cache );
+        $this->render_directNotifications( $dm_cache, $entries );
 
         usort($entries, fn($a,$b) => $b['date'] <=> $a['date']);
 
