@@ -176,14 +176,28 @@ export const UserSearchBar = (
     }
 
     const keyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        const value = (e.target as HTMLInputElement).value;
+        const pending = searchTimeout.current !== null;
         clearTimeout();
-        if (e.key === "Enter" && result.length > 0 && !searchTimeout.current) {
-            execCallback(result);
+
+        // The key is used to select a user, so do not submit a surrounding form
+        if (e.key === "Enter" && (result.length > 0 || value.length >= (withPlainString ? 1 : 3))) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        if (e.key === "Enter" && withPlainString && value.length >= 1) {
+            execCallback([{type: "text", name: value, id: -1}]);
+        } else if (e.key === "Enter" && result.length > 0 && !pending) {
+            execCallback(result[0].type === 'group' ? (result[0] as GroupResponse).members : [result[0]]);
         } else if (e.key === "Enter")
             search((e.target as HTMLInputElement).value, true)
         else {
             let l = (e.target as HTMLInputElement).value?.length ?? 0;
-            if (l >= 2 || result.length) searchTimeout.current = window.setTimeout( () => search( (e.target as HTMLInputElement).value ), 500 );
+            if (l >= 2 || result.length) searchTimeout.current = window.setTimeout( () => {
+                searchTimeout.current = null;
+                search( (e.target as HTMLInputElement).value );
+            }, 500 );
         }
     }
 

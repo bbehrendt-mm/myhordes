@@ -365,6 +365,7 @@ const ControlButtonInsertPlayer = () => {
 
         globals.setField('body', `${before}${insert}${after}`);
         globals.selection.update(before.length, before.length + insert.length)
+        selected.current = null;
     }}>
         <div ref={parent}>
             <UserSearchBar
