@@ -173,12 +173,12 @@ class AdminTownCitizenController extends AdminActionController
             $movers = [$citizen];
 
             if($escort) {
-                foreach ($citizen->getValidLeadingEscorts() as $escort)
-                    $movers[] = $escort->getCitizen();
+                foreach ($citizen->getValidLeadingEscorts() as $escort_settings)
+                    $movers[] = $escort_settings->getCitizen();
             } else {
-                foreach ($citizen->getLeadingEscorts() as $escort) {
-                    $escort->getCitizen()->getEscortSettings()->setLeader(null);
-                    $this->entity_manager->persist($escort->getCitizen());
+                foreach ($citizen->getLeadingEscorts() as $escort_settings) {
+                    $escort_settings->getCitizen()->getEscortSettings()->setLeader(null);
+                    $this->entity_manager->persist($escort_settings->getCitizen());
                 }
             }
 
