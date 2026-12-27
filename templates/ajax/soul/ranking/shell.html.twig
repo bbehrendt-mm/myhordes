@@ -5,6 +5,7 @@
 {% endblock %}
 {% block soul_content %}
     {# @var \src\Entity\Season currentSeason #}
+    {% set alphaSouls = virtualSeason and currentSeason == 'a' %}
     <div class="row">
         <div class="cell rw-12 seasonHeader">
             <span class="seasonName">
@@ -14,15 +15,15 @@
                     {% endif %}
                 {% elseif not virtualSeason and soloType is not defined %}
                     {{'Alte Städte'|trans({}, "soul")}}
-                {% elseif not virtualSeason and soloType is defined %}
+                {% elseif alphaSouls or (not virtualSeason and soloType is defined) %}
                     {{'Alte Seelen'|trans({}, "soul")}}
                 {% endif %}
             </span>
             <span class="seasonNumber">
-                {% if virtualSeason %}
+                {% if virtualSeason and not alphaSouls %}
                     {{'ALLE SAISONS'|trans({}, "soul")}}
                 {% else %}
-                    {% if currentSeason is not null %}
+                    {% if currentSeason is not null and not alphaSouls %}
                         {% if currentSeason.number > 0 %}
                             {% if currentSeason.subNumber > 0 %}
                                 {% set curNumber = currentSeason.number ~ '.' ~ currentSeason.subNumber %}
