@@ -23,6 +23,9 @@ const RouteRenderer = ( props: { route: MapCoordinate[], color: string, secondar
 
     let known = [];
 
+    // Simple routes do not contain the town as starting point
+    const offset = props.simple ? 1 : 0;
+
     return (
         <>
             <defs>
@@ -52,11 +55,11 @@ const RouteRenderer = ( props: { route: MapCoordinate[], color: string, secondar
                 </g>
                 <g id={`mapsvg-${props.id}-labels`}>
                     { props.route.map( (c,i) =>
-                        !known.includes(`${c.x}-${c.y}`) && (known.push(`${c.x}-${c.y}`) || true) && i > 0 && <React.Fragment key={`c${i}`}>
+                        !known.includes(`${c.x}-${c.y}`) && (known.push(`${c.x}-${c.y}`) || true) && (i + offset) > 0 && <React.Fragment key={`c${i}`}>
                             <rect x={c.x+0.29} y={c.y+0.29} width={0.42} height={0.42} rx={0.1} strokeWidth={0}/>
                             <g transform={`translate(${c.x+0.5},${c.y+0.425})`}>
                                 <text x={0} y={0} style={{transform: 'scaleY(-1)'}} textAnchor="middle" alignmentBaseline="central" strokeWidth={0.025} fontSize={0.3}>
-                                    {i}
+                                    {i + offset}
                                 </text>
                             </g>
                         </React.Fragment>
