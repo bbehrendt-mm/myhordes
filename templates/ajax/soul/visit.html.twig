@@ -86,7 +86,7 @@
                                         {% endif %}
                                     {% endfor %}
                                     {% if has_old_town %}
-                                        <option value="-1">{{'Alte Städte'|trans({}, "soul")}} {{ _self.season_cities(count_by_season[season.id]) }}</option>
+                                        <option value="-1">{{'Alte Städte'|trans({}, "soul")}} {{ _self.season_cities(count_by_season[-1]) }}</option>
                                     {% endif %}
                                     {% for season in seasons %}
                                         {% if season.number == 0 and season.subnumber <= 14 %}
