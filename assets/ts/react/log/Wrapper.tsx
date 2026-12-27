@@ -221,8 +221,12 @@ const HordesLogWrapper = (props: mountProps) => {
             applyData( currentDay, v.entries, false, false, purge ? id : null);
             setManipulations( v.manipulations );
             setPurges( v.purges );
-            setInteractive( true );
             $.html.notice((v.purged ? strings?.content.purged : strings?.content.manipulated).replace( '{times}', `${purge ? v.purges : v.manipulations}` ))
+        }).catch(() => {
+            // The entry has probably been changed by someone else (the error message is shown by the API)
+            setRefreshID( refreshID + 1 );
+        }).finally(() => {
+            setInteractive( true );
         })
     }
 
