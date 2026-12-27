@@ -111,15 +111,22 @@ class FetchCacheEntry {
                         // If the internal promise is resolved, store the result, delete the generator (as it is no
                         // longer needed) and execute all cached resolvers
                         const proxy = enhanceResponse(result);
-                        this.content = proxy;
-                        this.generator = null;
-                        this.resolvers.forEach( f => f(proxy) );
-                        this.resolvers = this.rejectors = [];
+                        // Do not store error responses, so the next call can try again
+                        if (result.ok) {
+                            this.content = proxy;
+                            this.generator = null;
+                        }
+                        const resolvers = this.resolvers;
+                        this.resolvers = [];
+                        this.rejectors = [];
+                        resolvers.forEach( f => f(proxy) );
                     }).catch(result => {
                         // If the internal promise is rejected, execute all cached rejectors. Afterwards, a call to this
                         // function may re-run the promise generator
-                        this.rejectors.forEach( f => f(result) );
-                        this.resolvers = this.rejectors = [];
+                        const rejectors = this.rejectors;
+                        this.resolvers = [];
+                        this.rejectors = [];
+                        rejectors.forEach( f => f(result) );
                     });
             // Without a generator, simply resolve to the cached data value
             } else resolve(this.content);
