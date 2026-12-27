@@ -1547,7 +1547,7 @@ class JSONv1Controller extends CoreController {
                     } else {
                         switch ($field) {
                             case "total":
-                                $data[$field] = $data[$field] ?? 0 + $building->getLevel();
+                                $data[$field] = ($data[$field] ?? 0) + $building->getLevel();
                                 break;
                             case "list":
                                 $data[$field][] = $this->getListCityUpgradesData($building->getPrototype(), $building->getLevel());
