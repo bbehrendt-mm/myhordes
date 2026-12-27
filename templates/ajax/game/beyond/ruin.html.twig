@@ -107,10 +107,10 @@
                                     data-fetch-load="{{ path('exploration_dashboard') }}"
                                 >
                                     {% for item in imprint_source[type] %}
-                                        <img class="icon left" alt="" title="{{ item.label|trans({},'item') }}" src="{{ asset('build/images/item/item_' ~ item.icon ~ '.gif') }}" />
+                                        <img class="icon left" alt="" title="{{ item.label|trans({},'items') }}" src="{{ asset('build/images/item/item_' ~ item.icon ~ '.gif') }}" />
                                     {% endfor %}
                                     {{ 'Abdruck nehmen'|trans({},'game') }}
-                                    <img class="icon right" alt="" title="{{ imprint_goal[type].label|trans({},'item') }}" src="{{ asset('build/images/item/item_' ~ imprint_goal[type].icon ~ '.gif') }}" />
+                                    <img class="icon right" alt="" title="{{ imprint_goal[type].label|trans({},'items') }}" src="{{ asset('build/images/item/item_' ~ imprint_goal[type].icon ~ '.gif') }}" />
                                 </button>
                             {% endfor %}
                         {% endif %}
