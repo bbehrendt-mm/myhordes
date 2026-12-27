@@ -327,7 +327,7 @@ readonly class EventProxyService
             if ($inventory && $this->transferItem( $actor, $item, to: $inventory, options: $silent ? [TransferItemOption::Silent] : [] ) === InventoryHandler::ErrorNone)
                 return $inventory;
         if ($force) foreach (array_reverse($inventories) as $inventory)
-            if ($inventory && $this->transferItem( $actor, $item, to: $inventory, options: $silent ? [TransferItemOption::EnforcePlacement, TransferItemOption::Silent] : [TransferItemOption::EnforcePlacement] ) === InventoryHandler::ErrorNone)
+            if ($inventory && $this->transferItem( $actor, $item, to: $inventory, options: $silent ? [TransferItemOption::EnforcePlacement, TransferItemOption::AllowMultiHeavy, TransferItemOption::Silent] : [TransferItemOption::EnforcePlacement, TransferItemOption::AllowMultiHeavy] ) === InventoryHandler::ErrorNone)
                 return $inventory;
         return null;
     }
