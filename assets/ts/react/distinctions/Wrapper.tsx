@@ -43,8 +43,13 @@ const Distinctions = (
 
     useLayoutEffect( () => Components.vitalize( wrapper.current ) )
 
-    const titlesFromPicto = (id: number) => (data.awards ?? [])
-        .filter( a => ((id === 0 ? a?.id : a.picto?.id) ?? null) === id )
+    // null: unique awards (no prototype), 0: special awards (not related to a picto)
+    const titlesFromPicto = (id: number|null) => (data.awards ?? [])
+        .filter( a => {
+            if (id === null) return a.id === 0;
+            else if (id === 0) return a.id !== 0 && !a.picto;
+            else return a.picto?.id === id;
+        } )
         .sort( (a1,a2) => (a1.picto?.count ?? 0) - (a2.picto?.count ?? 0) )
 
     const load_complete = data !== null && strings !== null;
@@ -254,7 +259,7 @@ const Distinctions = (
                                     </> }
                                 </li>
 
-                                { (awards as DistinctionAward[]).map( award => <li key={award.id}>
+                                { (awards as DistinctionAward[]).map( (award, i) => <li key={`${award.id}-${i}`}>
                                     "{ award.label }"
                                     <Tooltip additionalClasses="forum-tooltip">
                                         <>
