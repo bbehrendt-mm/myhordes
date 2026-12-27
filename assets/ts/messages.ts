@@ -178,19 +178,18 @@ export default class MessageAPI {
         const node = html();
         node
             .addEventListener('mercureMessage', e => {
-                if (e.detail?.message === 'domains.pm.new') {
-                    if (!this.initialized()) return;
+                const data = e.detail?.data;
+                if (data?.message === 'domains.pm.new') {
+                    if (data.language && data.language !== node.dataset.language) return;
 
-                    if (e.detail?.language && e.detail?.language !== node.dataset.language) return;
-
-                    if (this.last_ping)
+                    if (this.nw_ping && this.last_ping)
                         this.nw_ping.stack.trigger( {
                             ...this.last_ping,
-                            newMessages: this.last_ping.newMessages + (e.detail?.number ?? 1),
+                            newMessages: this.last_ping.newMessages + (data.number ?? 1),
                             authoritative: false
                         }, true )
 
-                    this.nw_fetch.setTimeout(0);
+                    this.nw_fetch?.setTimeout(0);
                 }
             });
         node.addEventListener('broadcastMessage', e => {
