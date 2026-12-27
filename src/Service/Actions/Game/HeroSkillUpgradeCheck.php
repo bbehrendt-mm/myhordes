@@ -58,8 +58,8 @@ readonly class HeroSkillUpgradeCheck
 
         return match ( true ) {
             is_null( $requirementSort) || is_null( $effectSort ) => 0,
-            $requirementSort > 0 || $effectSort < 0 => -1,
-            $requirementSort < 0 || $effectSort > 0 =>  1,
+            $requirementSort < 0 || $effectSort < 0 => -1,
+            $requirementSort > 0 || $effectSort > 0 =>  1,
             default => 0
         };
     }
