@@ -2229,6 +2229,7 @@ class LogTemplateHandler
             ->setLogEntryTemplate($template)
             ->setVariables([
                 'item' => $item->getPrototype()->getId(),
+                'broken' => $item->getBroken(),
             ])
             ->setTown( $target->getTown() )
             ->setDay( $target->getTown()->getDay() )
