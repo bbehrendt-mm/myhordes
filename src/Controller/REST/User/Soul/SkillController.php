@@ -171,7 +171,7 @@ class SkillController extends CustomAbstractCoreController
         $after = (int)$request->query->get('after', '0');
         $focus = (int)$request->query->get('focus', '0');
 
-        $key = "hxplog_{$this->getUser()->getId()}_n{$elements}_a{$after}_f{$focus}";
+        $key = "hxplog_{$this->getUser()->getId()}_{$this->translator->getLocale()}_n{$elements}_a{$after}_f{$focus}";
 
         $data = $gameCachePool->get($key, function (ItemInterface $item) use ($after, $focus, $em, $handler, $elements) {
             $item->expiresAfter(86400)->tag(["user-{$this->getUser()->getId()}-hxp", 'hxp']);
