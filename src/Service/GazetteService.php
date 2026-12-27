@@ -51,7 +51,8 @@ class GazetteService
         try {
             if ($lowercase) {
                 $proto = $this->translator->trans($template->getText(), [], $domain);
-                $lowercase = (substr($proto, 0, 1) !== strtolower(substr($proto, 0, 1)));
+                $lowercase = (substr($proto, 0, 1) !== strtolower(substr($proto, 0, 1)))
+                    && !(str_starts_with( $this->translator->getLocale(), 'en' ) && preg_match('/^I\b/', $proto));
             }
             $text = $this->translator->trans($template->getText(), $transParams, $domain);
             if ($lowercase)
@@ -744,7 +745,10 @@ class GazetteService
                     if ($num === 2)
                         $inbetween = $in_between[$log->getId() % $in_between_mod] ?? '';
                     else $inbetween = '';
-                    $text .= '<p>' . ($inbetween !== '' ? ($this->translator->trans($inbetween,[],'gazette') . ' ') : '') . $this->parseGazetteLog($log, $inbetween !== '') . '</p>';
+
+                    // In German, a sentence after a colon starts with a capital letter
+                    $lowercase = $inbetween !== '' && !(str_starts_with( $this->translator->getLocale(), 'de' ) && str_ends_with( $inbetween, ':' ));
+                    $text .= '<p>' . ($inbetween !== '' ? ($this->translator->trans($inbetween,[],'gazette') . ' ') : '') . $this->parseGazetteLog($log, $lowercase) . '</p>';
                 } else
                     $wind = $this->parseGazetteLog($log);
             }
