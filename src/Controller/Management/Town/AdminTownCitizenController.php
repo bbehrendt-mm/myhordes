@@ -785,7 +785,7 @@ class AdminTownCitizenController extends AdminActionController
                 case 'mp': $this->citizen_handler->setPM($citizen, false, ($control === 0) ? $number : $citizen->getPm() + $control * $number); break;
                 case 'sp': $this->citizen_handler->setSP($citizen, false, ($control === 0) ? $number : $citizen->getSp() + $control * $number); break;
                 case 'gh': $citizen->setGhulHunger( max(0, ($control === 0) ? $number : $citizen->getGhulHunger() + $control * $number) ); break;
-                case 'cc': $citizen->setCampingChance( min(100,max(0, ($control === 0) ? $number : $citizen->getCampingChance() + $control * $number)) / 100.0 ); break;
+                case 'cc': $citizen->setCampingChance( min(100,max(0, ($control === 0) ? $number : $citizen->getCampingChance() * 100 + $control * $number)) / 100.0 ); break;
                 case 'cn': $citizen->setCampingCounter( max(0, ($control === 0) ? $number : $citizen->getCampingCounter() + $control * $number) ); break;
                 default: break;
             }
