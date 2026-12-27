@@ -166,7 +166,7 @@ export const TwinoEditorWrapper = ( props: HTMLConfig & { onFieldChanged: FieldC
 
     const apiRef = useRef<TwinoEditorAPI>(new TwinoEditorAPI());
     const cache = $.client.config.scopedEditorCache.get() ?? ['',''];
-    const cache_value = (cache[0] ?? '_') === props.context ? cache[1] : null;
+    const cache_value = $.client.config.usePostBackup.get() && (cache[0] ?? '_') === props.context ? cache[1] : null;
 
     const uuid = useRef(props.id ?? uuidv4());
     const strings = useTranslations( apiRef.current );
@@ -224,7 +224,7 @@ export const TwinoEditorWrapper = ( props: HTMLConfig & { onFieldChanged: FieldC
 
             // Changing the body also changes the HTML and invokes the cache
             if (field === 'body') {
-                $.client.config.scopedEditorCache.set([props.context, value]);
+                if ($.client.config.usePostBackup.get()) $.client.config.scopedEditorCache.set([props.context, value]);
 
                 const update = (s:string) => {
                     props.onFieldChanged('html', s, current, s === ((props.defaultFields ?? {})['html'] ?? null));
