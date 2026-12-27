@@ -96,7 +96,7 @@ const TownTableRow = (props: {lang: string, town: Town, locked: boolean}) => {
             <span className="language relative">
                 <img src={globals.strings.flags[props.town.language] ?? globals.strings.flags['multi']}
                      alt={props.town.language}/>
-                {props.town.language !== props.lang && <div style={{position: "absolute", right: 0, bottom: 0}}>
+                {props.town.language !== props.lang && props.town.language !== 'multi' && <div style={{position: "absolute", right: 0, bottom: 0}}>
                     <img alt="!" src={globals.strings.common.warn}/>
                     <Tooltip>
                         <div>{globals.strings.table.lang}</div>
