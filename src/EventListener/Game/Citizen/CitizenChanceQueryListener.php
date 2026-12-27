@@ -262,7 +262,7 @@ final class CitizenChanceQueryListener implements ServiceSubscriberInterface
 		$def += 10 + $citizen->property(CitizenProperties::WatchDefense);
 
         $event->data->nightwatchInfo['bonusDef'] = 0;
-        $event->data->nightwatchInfo['bonusSurvival'] = 0;
+        $event->data->nightwatchInfo['bonusSurvival'] = $citizen->property(CitizenProperties::WatchSurvivalBonus);
 
 		foreach ($citizen->getStatus() as $status) {
 			if ($status->getNightWatchDefenseBonus() === 0 && $status->getNightWatchDeathChancePenalty() === 0.0) continue;
