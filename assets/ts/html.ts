@@ -356,7 +356,10 @@ export default class HTML {
 
     popup(title: string, msg: string|HTMLElement, css: string|null = null, buttons: Array<[string,Array<[string,eventListener]>]>, lastOptionSmall: boolean = false): void {
         this.popupStack.push( [title,msg,css,buttons,lastOptionSmall] );
-        if (!this.popupOpen) requestAnimationFrame( () => this.nextPopup() );
+        if (!this.popupOpen) {
+            this.popupOpen = true;
+            requestAnimationFrame( () => this.nextPopup() );
+        }
     }
 
     private maxZ(): number {
