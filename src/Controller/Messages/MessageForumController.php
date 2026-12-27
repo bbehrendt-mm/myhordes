@@ -1186,12 +1186,14 @@ class MessageForumController extends MessageController
                 $or = $q->expr()->orX()
                     ->add("{$t} LIKE :is_a_{$k} ESCAPE '█'")
                     ->add("{$t} LIKE :is_b_{$k} ESCAPE '█'")
-                    ->add("{$t} LIKE :is_c_{$k} ESCAPE '█'");
+                    ->add("{$t} LIKE :is_c_{$k} ESCAPE '█'")
+                    ->add("{$t} LIKE :is_d_{$k} ESCAPE '█'");
 
                 $q->andWhere($or)
                     ->setParameter("is_a_{$k}", "% {$entry} %")
                     ->setParameter("is_b_{$k}", "{$entry} %")
-                    ->setParameter("is_c_{$k}", "% {$entry}");
+                    ->setParameter("is_c_{$k}", "% {$entry}")
+                    ->setParameter("is_d_{$k}", $entry);
             }
 
             foreach ($starts_with as $k => $entry) {
@@ -1215,7 +1217,7 @@ class MessageForumController extends MessageController
             }
         };
 
-        if ($search_titles && !empty($in)) {
+        if ($search_titles && !empty([...$in, ...$is, ...$starts_with, ...$ends_with])) {
 
 			$queryBuilder = $this->entity_manager->getRepository(Thread::class)->createQueryBuilder('t');
 
@@ -1229,7 +1231,7 @@ class MessageForumController extends MessageController
 
             $qb_con($queryBuilder, 't.title', 't.date');
 
-            $queryBuilder->orderBy('t.lastPost', 'DESC')->setMaxResults(26);
+            $queryBuilder->orderBy('t.date', 'DESC')->setMaxResults(26);
 
             foreach ($queryBuilder->getQuery()->execute() as $thread) if ($p = $thread->firstPost()) $result[] = $p;
         }
