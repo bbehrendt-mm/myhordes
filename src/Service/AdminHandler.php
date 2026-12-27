@@ -94,7 +94,7 @@ class AdminHandler
             else if ($causeOfDeath === CauseOfDeath::LiverEaten)
                 $message = $this->translator->trans('{username} hat keine Leber mehr.', ['{username}' => '<span>' . $citizen->getName() . '</span>'], 'game');
 			else
-				$message = $this->translator->trans('Verrat! {citizen} ist gestorben: {cod}.', ['{username}' => '<span>' . $citizen->getName() . '</span>', '{cod}' => $this->translator->trans($cod->getLabel(), [], "game")], 'game');
+				$message = $this->translator->trans('Verrat! {citizen} ist gestorben: {cod}.', ['{citizen}' => '<span>' . $citizen->getName() . '</span>', '{cod}' => $this->translator->trans($cod->getLabel(), [], "game")], 'game');
         }
         else {
             $message = $this->translator->trans('Dieser Bürger gehört keiner Stadt an.', [], 'game');

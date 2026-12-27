@@ -820,11 +820,11 @@
                 alias_field.value = null;
             } else {
                 if (alias.length < 4) {
-                    $.html.error('{{ 'Dein Name muss mindestens { limit } Zeichen umfassen.'|trans({'{{ limit }}': '4'},'login')|e('js') }}');
+                    $.html.error('{{ 'Dein Name muss mindestens { limit } Zeichen umfassen.'|trans({'limit': 4},'login')|e('js') }}');
                     return;
                 }
                 if (alias.length > 22) {
-                    $.html.error('{{ 'Dein Name kann höchstens { limit } Zeichen umfassen.'|trans({'{{ limit }}': '22'},'login')|e('js') }}');
+                    $.html.error('{{ 'Dein Name kann höchstens { limit } Zeichen umfassen.'|trans({'limit': 22},'login')|e('js') }}');
                     return;
                 }
                 if (alias.match(/[^\w]/)) {
