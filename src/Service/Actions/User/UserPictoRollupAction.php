@@ -97,14 +97,17 @@ readonly class UserPictoRollupAction
      * @throws NonUniqueResultException
      */
     private function fetchPicto(User $user, ?PictoPrototype $prototype, ?Season $season, bool $imported, bool $old): array {
-        return $this->collect( $prototype, $this->em->getRepository(PictoRollup::class)->createQueryBuilder('i')
+        $qb = $this->em->getRepository(PictoRollup::class)->createQueryBuilder('i')
             ->select('i.count as c', $prototype === null ? 'IDENTITY(i.prototype) as p' : null)
             ->andWhere('i.user = :user')->setParameter('user', $user)
             ->andWhere('i.total = false')
             ->andWhere('i.imported = :imported')->setParameter( 'imported', $imported )
-            ->andWhere('i.old = :old')->setParameter( 'old', $old )
-            ->andWhere('i.season = :season')->setParameter( 'season', $season )
-        );
+            ->andWhere('i.old = :old')->setParameter( 'old', $old );
+
+        if ($season) $qb->andWhere('i.season = :season')->setParameter( 'season', $season );
+        else $qb->andWhere('i.season IS NULL');
+
+        return $this->collect( $prototype, $qb );
     }
 
     public function __invoke(User $user, PictoPrototype|array|null $prototypes = null, ?Season $season = null, ?bool $imported = false, ?bool $old = false): void
