@@ -78,6 +78,12 @@ build:
       - node_modules
       - public/build
       - templates/build
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - vendor
+      - public/build
+      - templates/build
   rules:
     - changes:
         - composer.json
@@ -154,6 +160,16 @@ test:
   dependencies:
     - build
   script:
+    # build job was skipped and there is no cache
+    - |
+      if [ ! -f vendor/autoload_runtime.php ] || [ ! -f public/build/entrypoints.json ]; then
+        curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+        apt-get install -yqq nodejs
+        corepack enable
+        composer install
+        yarn install
+        yarn encore dev
+      fi
     # build cache
     - php bin/console cache:warmup --env=dev
     # run phpstan
