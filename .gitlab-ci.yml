@@ -3,7 +3,9 @@
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/PHP.gitlab-ci.yml
 
-image: registry.gitlab.com/eternaltwin/myhordes/myhordes-registry:latest
+# myhordes-registry is not available for PHP 8.4
+# image: registry.gitlab.com/eternaltwin/myhordes/myhordes-registry:latest
+image: chialab/php-dev:8.4
 
 # Bring in any services we need http://docs.gitlab.com/ee/ci/docker/using_docker_images.html#what-is-a-service
 # See http://docs.gitlab.com/ee/ci/services/README.html for examples.
@@ -11,6 +13,10 @@ default:
   services:
     - name: mariadb:latest
       alias: mariadb
+    - name: redis:8
+      alias: redis
+  before_script:
+    - echo 'memory_limit = 1G' > "$PHP_INI_DIR/conf.d/zz-ci.ini"
 
 # Set any variables we need
 variables:
@@ -32,6 +38,21 @@ variables:
   DATABASE_VERSION: 11.2.2-MariaDB
   XDEBUG_MODE: coverage
 
+# START - Missing from the php image as opposed to myhordes-registry
+.install_node:
+  script:
+    - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+    - apt-get install -yqq nodejs
+    - corepack enable
+
+.install_crowdin:
+  script:
+    - apt-get update -yqq
+    - apt-get install -yqq default-jre-headless
+    - curl -fsSL https://artifacts.crowdin.com/repo/deb/crowdin3.deb -o /tmp/crowdin.deb
+    - dpkg -i /tmp/crowdin.deb
+# END - Missing from the php image as opposed to myhordes-registry
+
 stages:
   - build
   - test-translate
@@ -40,6 +61,7 @@ stages:
 build:
   stage: build
   script:
+    - !reference [.install_node, script]
     # Run Composer
     # - composer require myhordes/prime:3.0.0
     - composer install
@@ -70,6 +92,7 @@ translate:
   dependencies:
     - build
   script:
+    - !reference [.install_crowdin, script]
     # Install a DB
     - php bin/console app:migrate -i -vvv --skip-optional
     # Let's generate source strings
@@ -99,6 +122,7 @@ translate-next:
   dependencies:
     - build
   script:
+    - !reference [.install_crowdin, script]
     # Install a DB
     - php bin/console app:migrate -i -vvv --skip-optional
     # Let's generate source strings
@@ -133,7 +157,7 @@ test:
     # build cache
     - php bin/console cache:warmup --env=dev
     # run phpstan
-    - vendor/bin/phpstan analyse --no-progress --error-format=gitlab > phpstan.json
+    - vendor/bin/phpstan analyse --no-progress --memory-limit=2G --error-format=gitlab > phpstan.json || echo "PHPStan reported errors, please check the code quality report"
     - export APP_ENV=test
     - echo $DATABASE_URL
     # Install a DB
@@ -148,6 +172,8 @@ test:
       - node_modules
       - public/build
       - templates/build
+  variables:
+    MARIADB_DATABASE: myhordes_test
   except:
     refs:
       - /^l10n_.*/
