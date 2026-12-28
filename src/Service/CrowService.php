@@ -269,6 +269,20 @@ class CrowService {
         );
     }
 
+    /**
+     * @param User $receiver The owner of the external app.
+     * @param string $appName
+     * @return GlobalPrivateMessage
+     */
+    public function createPM_appTestingExpired(User $receiver, string $appName): GlobalPrivateMessage
+    {
+        return $this->createMessage(
+            'gpm_app_testing_expired',
+            ['app' => $appName],
+            $receiver
+        );
+    }
+
     public function createPM( User $receiver, string $message): ?GlobalPrivateMessage {
         return $this->createMessage(
             receiver: $receiver,
