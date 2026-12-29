@@ -152,15 +152,15 @@ const MapWrapper = ( props: ReactDataMapCore ) => {
         }
         if (typeof action.globalEnabled !== "undefined") {
             new_state.globalEnabled = action.globalEnabled;
-            $.client.set('map', 'global', new_state.markEnabled ? 'show' : 'hide', true);
+            $.client.set('map', 'global', new_state.globalEnabled ? 'show' : 'hide', true);
         }
         if (typeof action.scoutEnabled !== "undefined") {
             new_state.scoutEnabled = action.scoutEnabled;
-            $.client.set('map', 'scout', new_state.markEnabled ? 'show' : 'hide', true);
+            $.client.set('map', 'scout', new_state.scoutEnabled ? 'show' : 'hide', true);
         }
         if (typeof action.scavEnabled !== "undefined") {
             new_state.scavEnabled = action.scavEnabled;
-            $.client.set('map', 'scav', new_state.markEnabled ? 'show' : 'hide', true);
+            $.client.set('map', 'scav', new_state.scavEnabled ? 'show' : 'hide', true);
         }
         if (typeof action.windEnabled !== "undefined") {
             new_state.windEnabled = action.windEnabled;
