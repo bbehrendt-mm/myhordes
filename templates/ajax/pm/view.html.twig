@@ -720,6 +720,13 @@
 
             document.getElementById('pm-mobile-back-button').addEventListener('click', () => document.getElementById('post-office-mobile-wrapper').classList.remove('panel-2'));
 
+            // Updates the hidden field containing the recipients and prevents selecting them again
+            const sync_selected_users = () => {
+                let list = [];
+                $.html.forEach('#pm-selected-users>li[x-soul-id]', elem => list.push( parseInt(elem.getAttribute('x-soul-id')) ));
+                document.getElementById('pm-users-search').dataset.exclude = document.getElementById('pm-selected-user-list').value = list.join(',');
+            }
+
             document.getElementById('pm-users-search')?.addEventListener('hordes-user-search-callback', e => {
 
                 let skip = [e.detail[0].id];
@@ -728,7 +735,6 @@
                     alert('{{'Du kannst keine weiteren Spieler zu dieser Nachricht hinzufügen.'|trans({},'global')|e('js')}}');
                     return;
                 }
-                document.getElementById('pm-users-search').dataset.exclude = skip.join(',');
 
                 let li = document.createElement('li');
                 li.setAttribute('x-soul-id', e.detail[0].id);
@@ -736,15 +742,9 @@
                 document.getElementById('pm-selected-users').append(li)
                 document.querySelector('#pm-selected-users>li[x-soul-id="' + e.detail[0].id + '"]>span').addEventListener('click', () => {
                     li.remove();
-                    let skip = [];
-                    $.html.forEach('#pm-selected-users>li[x-soul-id]', e => skip.push(parseInt(e.getAttribute('x-soul-id'))));
-                    document.getElementById('pm-users-search').dataset.exclude = skip.join(',');
+                    sync_selected_users();
                 });
-                let list = [];
-                $.html.forEach('#pm-selected-users>li[x-soul-id]', function(elem) {
-                    list.push( parseInt(elem.getAttribute('x-soul-id')) );
-                });
-                document.getElementById('pm-selected-user-list').value = list.join(',');
+                sync_selected_users();
             });
 
             $.html.addEventListenerAll('[x-pm-action="search"]', 'click', function () {
@@ -763,6 +763,10 @@
 
                 let editor = document.getElementById('global-pm-forum-editor');
                 if (!editor) return;
+
+                // Remove the preselected recipient without a name if the editor was opened from a profile
+                $.html.forEach('#pm-selected-users>li:empty', e => e.remove());
+                sync_selected_users();
 
                 $.msg.restoreFetchEndpoint();
 
