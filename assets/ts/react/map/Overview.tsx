@@ -328,23 +328,37 @@ const MapOverviewParent = ( props: MapOverviewParentProps ) => {
         return ()=>{};
     });
 
+    // Distance the map has been dragged since the pointer went down
+    const dragDistance = useRef<number>(0);
+
     let activePointer: number|null = null;
-    const down=e=>{ if (activePointer === null) activePointer = e.pointerId; e.preventDefault(); }
+    const down=e=>{
+        if (activePointer === null) {
+            activePointer = e.pointerId;
+            dragDistance.current = 0;
+        }
+        e.preventDefault();
+    }
     const move=e=>{
         if (activePointer === e.pointerId) {
             let ox = parseFloat(props.scrollAreaRef.current.dataset.ox) ?? 0;
             let oy = parseFloat(props.scrollAreaRef.current.dataset.oy) ?? 0;
 
             setPlanePosition( ox+e.movementX, oy+e.movementY );
+            dragDistance.current += Math.abs(e.movementX) + Math.abs(e.movementY);
         }
         e.preventDefault();
     }
     const up=e=>{ if (activePointer === e.pointerId) activePointer = null; e.preventDefault(); }
 
+    // Releasing the pointer after dragging the map is not a click on the zone below
+    const click=e=>{ if (dragDistance.current > 5) e.stopPropagation(); }
+
     return (
         <div aria-hidden={true} ref={props.scrollAreaRef} className={`scroll-plane ${props.zoom === 0 ? 'auto-size' : ''}`}
              onPointerDown={props.zoom > 0 ? down : null} onPointerMove={props.zoom > 0 ? move : null}
              onPointerUp={props.zoom > 0 ? up : null} onPointerLeave={props.zoom > 0 ? up : null}
+             onClickCapture={props.zoom > 0 ? click : null}
         >
             <MapOverviewRoutePainter map={props.map} settings={props.settings}
                                      scrollAreaRef={props.scrollAreaRef} zoomChanged={props.zoomChanged}
