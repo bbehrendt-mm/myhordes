@@ -143,7 +143,7 @@ class ThreadRepository extends ServiceEntityRepository
         else $q->andWhere( 't.id IN (:threads)' )->setParameter('threads', $threadIDs);
 
         if (!$includeHidden)
-            $q->andWhere('p.hidden = false');
+            $q->andWhere('p.hidden = false')->andWhere('t.hidden = false OR t.hidden IS NULL');
 
         return count($q->getQuery()->getScalarResult());
     }
