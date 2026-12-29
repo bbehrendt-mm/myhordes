@@ -123,19 +123,19 @@
                             <div class="small">{{ 'Kann beliebig oft in einer Saison verdient werden!'|trans({},'soul') }}</div>
                         {% endif %}
                     </div>
-                    <div class="padded cell rw-2 rw-md-6">
-                        {{ entry['value'] }}
-                        {% if entry['valueNote'] is not null %}
-                            <div class="small">{{ entry['valueNote'] }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="padded cell rw-3 rw-md-6 center right-md right-sm">
+                    <div class="padded cell rw-3 rw-md-6">
                         {% if not entry['repeat'] and entry['achieved'] %}
                             <img alt="" src="{{ asset('build/images/assets/img/icons/tickOn.gif') }}" />
                         {% elseif not entry['repeat'] and not entry['achieved'] %}
                             <img alt="" src="{{ asset('build/images/assets/img/icons/tickOff.gif') }}" />
                         {% elseif entry['repeat'] and entry['total'] > 0 %}
                             {{ entry['total'] }}
+                        {% endif %}
+                    </div>
+                    <div class="padded cell rw-2 rw-md-6 center right-md right-sm">
+                        {{ entry['value'] }}
+                        {% if entry['valueNote'] is not null %}
+                            <div class="small">{{ entry['valueNote'] }}</div>
                         {% endif %}
                     </div>
                 </div>
