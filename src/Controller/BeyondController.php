@@ -211,7 +211,7 @@ class BeyondController extends InventoryAwareController
             $this->getActiveCitizen()->getInventory(), $this->entity_manager->getRepository(ItemPrototype::class)->findOneBy(['name' => 'vest_on_#00'])
         ) > 0;
 
-        $trash_count = ($this->getActiveCitizen()->getBanished() || $this->getActiveCitizen()->getTown()->getDevastated()) ? $this->getActiveCitizen()->getSpecificActionCounterValue(ActionCounterType::Trash) : 0;
+        $trash_count = ($this->getActiveCitizen()->getBanished() || $this->getActiveCitizen()->getTown()->getChaos()) ? $this->getActiveCitizen()->getSpecificActionCounterValue(ActionCounterType::Trash) : 0;
 
         $zone_players = count($zone->getCitizens());
 
