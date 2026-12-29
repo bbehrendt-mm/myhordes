@@ -180,6 +180,12 @@ export const MapCore = (props: {setup: MapSetup, properties: MapProperties}) => 
         });
     }
 
+    // If a movement fails, the server may have executed it anyway (e.g. the response got lost). Show the actual position then
+    const resync = () => globals.api.zone(true).then(z => {
+        if (z.status.rid !== currentZone.status.rid || z.status.shifted !== currentZone.status.shifted)
+            $.ajax.load(null, props.properties.reload, false);
+    }).catch(() => {});
+
     const shift = () => {
         if (progressing.current|| !currentZone.tileset.door || (!currentZone.status.shifted && currentZone.status.move === null)) return;
         progressing.current = true;
@@ -187,7 +193,7 @@ export const MapCore = (props: {setup: MapSetup, properties: MapProperties}) => 
         if (currentZone.tileset.door.l != 0) {
             enterButton.current = document.querySelector<HTMLButtonElement>('#enter_button');
             enterButton.current?.setAttribute('disabled', 'true');
-            globals.api.move(0, 0, currentZone.tileset.door.l)
+            globals.api.move(currentZone.status.rid, 0, 0, currentZone.tileset.door.l)
                 .then( (r) => {
                     updateZone(r, 0, 0, currentZone.tileset.door.l)
                         .then(() => {
@@ -198,12 +204,14 @@ export const MapCore = (props: {setup: MapSetup, properties: MapProperties}) => 
                 .catch((e) => {
                     console.error(e);
                     progressing.current = false;
+                    return resync();
                 });
         }
-        else globals.api.shift( !currentZone.status.shifted ).then( (r) => updateZone(r) )
+        else globals.api.shift( currentZone.status.rid, !currentZone.status.shifted ).then( (r) => updateZone(r) )
             .catch((e) => {
                 console.error(e);
                 progressing.current = false;
+                return resync();
             });
     }
 
@@ -247,11 +255,13 @@ export const MapCore = (props: {setup: MapSetup, properties: MapProperties}) => 
                                     if (moveLock.current || nextZone) return;
                                     moveLock.current = true;
 
-                                    if (currentZone.status.shifted) globals.api.shift(false)
+                                    if (currentZone.status.shifted) globals.api.shift(currentZone.status.rid, false)
                                         .then(r => updateZone(r))
+                                        .catch(resync)
                                         .finally( () => moveLock.current = false );
-                                    else globals.api.move(dx, dy)
+                                    else globals.api.move(currentZone.status.rid, dx, dy)
                                         .then(r => updateZone(r, dx, dy))
+                                        .catch(resync)
                                         .finally( () => moveLock.current = false );
                                 } }
                             />

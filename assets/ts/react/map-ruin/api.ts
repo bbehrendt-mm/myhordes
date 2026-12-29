@@ -115,18 +115,19 @@ export class RuinExplorationAPI extends TranslatableAPI<TranslationStrings> {
             .request().get() as Promise<AssetResponse>;
     }
 
-    public zone(): Promise<ZoneResponse> {
+    public zone(silent: boolean = false): Promise<ZoneResponse> {
         return this.fetch.from(`/explore`)
+            .withErrorMessages(!silent)
             .request().get() as Promise<ZoneResponse>;
     }
 
-    public move(dx: number, dy: number, dz: number = 0): Promise<ZoneResponse> {
+    public move(from: string, dx: number, dy: number, dz: number = 0): Promise<ZoneResponse> {
         return this.fetch.from(`/explore`)
-            .request().patch({dx,dy,dz}) as Promise<ZoneResponse>;
+            .request().patch({from,dx,dy,dz}) as Promise<ZoneResponse>;
     }
 
-    public shift(shift: boolean): Promise<ZoneResponse> {
+    public shift(from: string, shift: boolean): Promise<ZoneResponse> {
         return this.fetch.from(`/explore`)
-            .request().patch({shift: shift ? 1 : -1}) as Promise<ZoneResponse>;
+            .request().patch({from, shift: shift ? 1 : -1}) as Promise<ZoneResponse>;
     }
 }
