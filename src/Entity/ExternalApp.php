@@ -25,7 +25,6 @@ class ExternalApp
     use DoctrineExtensions, LinksMedia;
 
     public const string TESTING_PERIOD = '+3 months';
-    public const string TESTING_PERIOD_LEGACY_START = '2027-01-01 00:00:00';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -157,7 +156,7 @@ class ExternalApp
      */
     public function getTestingSince(): ?DateTimeImmutable
     {
-        return $this->testing ? ($this->testingSince ?? new DateTimeImmutable( self::TESTING_PERIOD_LEGACY_START )) : null;
+        return $this->testing ? $this->testingSince : null;
     }
 
     public function restartTestingPeriod(): self

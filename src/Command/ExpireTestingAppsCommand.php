@@ -6,6 +6,7 @@ namespace App\Command;
 use App\Entity\ExternalApp;
 use App\Service\Actions\Mercure\BroadcastViaMercureAction;
 use App\Service\CrowService;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -50,10 +51,27 @@ class ExpireTestingAppsCommand extends Command
                     Criteria::expr()->eq( 'active', true ),
                     Criteria::expr()->isNotNull( 'secret' ),
                 ) )
-        )->filter( fn(ExternalApp $app) => $app->isTestingExpired() );
+        );
+
+        $regenerated_expiration = false;
+        if (!$input->getOption('dry-run')) {
+            $missingTestingPeriod = $apps->filter( fn(ExternalApp $app) =>
+                $app->getActive() && $app->getSecret() && !$app->getTestingSince()
+            );
+
+            foreach ($missingTestingPeriod as $app) {
+                $output->writeln("Initializing testing period for app <info>{$app->getId()}</info>.");
+                $this->entityManager->persist($app->restartTestingPeriod());
+                $regenerated_expiration = true;
+            }
+        }
+
+        $apps = $apps->filter( fn(ExternalApp $app) => $app->isTestingExpired() );
 
         if ($apps->isEmpty()) {
             $output->writeln('No external apps with an expired testing period.');
+
+            if ($regenerated_expiration) $this->entityManager->flush();
             return Command::SUCCESS;
         }
 
