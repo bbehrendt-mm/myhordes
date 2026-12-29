@@ -267,11 +267,13 @@ export default class Ajax {
         for (let i = 0; i < content_source.length; i++) {
             let buttons = content_source[i].querySelectorAll('*[x-ajax-href]');
             for (let b = 0; b < buttons.length; b++) {
+                let loading = false;
                 buttons[b].addEventListener('click', function(e) {
 
                     if (e.target.dataset.fetch) return;
 
                     e.preventDefault();
+                    if (loading) return;
                     let target_desc = buttons[b].getAttribute('x-ajax-target');
                     let load_target = null;
 
@@ -290,10 +292,12 @@ export default class Ajax {
 
                     let no_scroll = buttons[b].hasAttribute('x-ajax-sticky');
                     let no_history = buttons[b].hasAttribute('x-ajax-transient');
+                    loading = true;
                     ajax_instance.load( load_target, buttons[b].getAttribute('x-ajax-href'), !no_history, {}, () => {
+                        loading = false;
                         if (!no_scroll) window.scrollTo(0, 0);
-                    } )
-                }, {once: true, capture: true});
+                    }, () => { loading = false; } )
+                }, {capture: true});
                 buttons[b].addEventListener('mousedown', function(e: MouseEvent) {
                     if (e.button === 1) {
                         e.preventDefault();
@@ -436,7 +440,7 @@ export default class Ajax {
         )
     }
 
-    load( target: HTMLElement, url: string, push_history: boolean = false, data: object = {}, callback: ajaxStack|null = null ) {
+    load( target: HTMLElement, url: string, push_history: boolean = false, data: object = {}, callback: ajaxStack|null = null, error: ajaxStack|null = null ) {
         let ajax_instance = this;
 
         if (!(target = this.prepareTarget( target ))) return;
@@ -459,6 +463,7 @@ export default class Ajax {
             ajax_instance.process_response_headers( this );
 
             if (this.status >= 400) {
+                if (error) error();
                 this_promise[1]();
                 switch (this.status) {
                     case 403:
@@ -501,6 +506,7 @@ export default class Ajax {
         request.addEventListener('error', function(e) {
             if (!no_error) alert('Error loading page.');
             if (!no_loader) $.html.removeLoadStack();
+            if (error) error();
         });
         request.open('POST', url);
         request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
