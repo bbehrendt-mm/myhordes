@@ -91,6 +91,7 @@ export const HordesBuildingPageWrapper = (props: mountPageProps) => {
         api.current.list(false)
             .then(s => setBuildings(s))
             //.finally(() => setLoading(false));
+        if (observedItems?.length) updateItems().then(()=>null);
     }, [props.etag]);
 
     const loaded = strings && buildings;
