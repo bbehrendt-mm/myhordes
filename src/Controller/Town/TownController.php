@@ -578,14 +578,14 @@ class TownController extends InventoryAwareController
 
 
         $c->addDisposedBy($ac);
-        $this->entity_manager->persist( $primeLog->citizenDisposalBurn( $ac, $c, !!$garden ) );
+        $this->entity_manager->persist( $primeLog->citizenDisposalBurn( $ac, $c, $usefull ) );
         $c->getHome()->setHoldsBody( false );
 
         // Give picto according to action
         $pictoPrototype = $this->doctrineCache->getEntityByIdentifier(PictoPrototype::class, 'r_cburn_#00');
         $this->picto_handler->give_picto($ac, $pictoPrototype);
 
-        if ($garden)
+        if ($usefull)
             $this->addFlash('notice', $this->translator->trans('Du verbrennst {disposed}s Leiche mit deiner Fackel und verstreust die Asche auf dem Gemüsebeet. Das sollte uns mehr zu Essen einbringen...', ['{disposed}' => '<span>' . $c->getName() . '</span>'], 'game'));
         else $this->addFlash('notice', $this->translator->trans('Du verbrennst {disposed}s Körper mit deiner Fackel, bevor du die Asche zu Staub im Wind verwehen lässt. Vielleicht hättest du etwas Sinnvolleres damit machen können...', ['{disposed}' => '<span>' . $c->getName() . '</span>'], 'game'));
 
