@@ -369,6 +369,9 @@ class XMLv2Controller extends CoreController {
             $now = date('Y-m-d H:i:s');
         }
 
+        if($language !== 'all')
+            $this->translator->setLocale($language);
+
         // Base data.
         $data = $this->getHeaders($user, $language, !!$app_key);
 
@@ -1317,7 +1320,7 @@ class XMLv2Controller extends CoreController {
                 } else {
                     foreach ($this->generatedLangsCodes as $lang) {
                         $zoneXml['attributes']["name-$lang"] = $zone->getBuryCount() > 0 ? $this->translator->trans('Verschüttete Ruine', [], 'game', $lang) : $this->translator->trans($zone->getPrototype()->getLabel(), [], 'game', $lang);
-                        $zoneXml["value-$lang"] = ['cdata_value'=> $zone->getBuryCount() > 0 ? $this->translator->trans('Die Zone ist vollständig mit verrottender Vegetation, Sand und allem möglichen Schrott bedeckt. Du bist dir sicher, dass es hier etwas zu finden gibt, aber zunächst musst du diesen gesamten Sektor aufräumen um ihn vernünftig durchsuchen zu können.', [], 'game') : $this->translator->trans($zone->getPrototype()->getDescription(), [], 'game', $lang)];
+                        $zoneXml["value-$lang"] = ['cdata_value'=> $zone->getBuryCount() > 0 ? $this->translator->trans('Die Zone ist vollständig mit verrottender Vegetation, Sand und allem möglichen Schrott bedeckt. Du bist dir sicher, dass es hier etwas zu finden gibt, aber zunächst musst du diesen gesamten Sektor aufräumen um ihn vernünftig durchsuchen zu können.', [], 'game', $lang) : $this->translator->trans($zone->getPrototype()->getDescription(), [], 'game', $lang)];
                     }
                 }
                 $item['building'] = $zoneXml;
