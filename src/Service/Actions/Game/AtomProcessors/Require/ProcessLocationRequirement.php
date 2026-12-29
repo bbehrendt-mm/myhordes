@@ -53,7 +53,7 @@ class ProcessLocationRequirement extends AtomRequirementProcessor
             if ($data->atRuin !== null && $data->atRuin !== !!$zone->getPrototype()) return false;
             if ($data->atBuriedRuin !== null && ($data->atBuriedRuin !== !!$zone->getPrototype() || $data->atBuriedRuin !== ($zone->getBuryCount() > 0))) return false;
 
-			if ($data->hasBp !== null && $data->hasBp !== ($zone->getBlueprint() === Zone::BlueprintAvailable)) return false;
+			if ($data->hasBp !== null && $data->hasBp !== ($zone->getBlueprint() === Zone::BlueprintAvailable && $zone->getBuryCount() <= 0)) return false;
 
             if ($data->minZombies !== null && $zombies < $data->minZombies) return false;
             if ($data->maxZombies !== null && $zombies > $data->maxZombies) return false;
