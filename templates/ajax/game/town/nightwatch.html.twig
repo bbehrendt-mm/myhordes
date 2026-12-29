@@ -20,8 +20,8 @@
     </div>
 
     <div class="help">
-        {% if cap is not null and watchers is not empty %}
-            <p>{{'Der Raum auf den Zinnen ist begrenzt! Aktuell haben <strong>{watchers} / {cap}</strong> Nachtwächter ihren Platz eingenommen.'|trans({'watchers': watchers|length, 'cap': cap}, 'game')|raw}}</p>
+        {% if cap is not null and watcher_count > 0 %}
+            <p>{{'Der Raum auf den Zinnen ist begrenzt! Aktuell haben <strong>{watchers} / {cap}</strong> Nachtwächter ihren Platz eingenommen.'|trans({'watchers': watcher_count, 'cap': cap}, 'game')|raw}}</p>
         {% endif %}
         {% if is_watcher %}
             <p>{{'Hast du schließlich doch Angst Wächter zu sein? Was zögerst du noch:'|trans({}, 'game')}}</p>
@@ -32,7 +32,7 @@
             >
                 {{'Ich habe doch zu große Angst...'|trans({}, 'game')}}
             </button>
-        {% elseif cap is null or watchers|length < cap %}
+        {% elseif cap is null or watcher_count < cap %}
             <p>{{'Auch du musst diese Stadt heute Nacht verteidigen! Tritt in die Wächtergruppe ein! Du möchtest Mitglied der selbstmörd... tapfersten Bürger werden? Was zögerst du noch:'|trans({}, 'game')|raw}}</p>
             <button class="inline"
                     data-fetch="{{ path('rest_town_facilities_watch_set') }}"

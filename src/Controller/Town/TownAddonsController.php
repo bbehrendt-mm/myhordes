@@ -393,11 +393,11 @@ class TownAddonsController extends TownController
             }
         }
 
-        // total def cannot be negative
-        $total_def = max(0, $total_def);
-
         if($has_counsel)
             $total_def += ($counsel_def = 15 * $count);
+
+        // total def cannot be negative
+        $total_def = max(0, $total_def);
 
 		$chances = $proxy->citizenQueryNightwatchDeathChance($this->getActiveCitizen());
         $has_zombie_est_today    = !empty($this->town_handler->getBuilding($town, 'item_tagger_#00'));
@@ -416,6 +416,7 @@ class TownAddonsController extends TownController
 
         return $this->render( 'ajax/game/town/nightwatch.html.twig', $this->addDefaultTwigArgs('battlement', [
             'watchers' => $watchers,
+            'watcher_count' => count($citizenWatch), // Watchers who are currently outside occupy a place as well
             'is_watcher' => $is_watcher,
             'baseDef'     => 10 + $this->getActiveCitizen()->property(CitizenProperties::WatchDefense),
             'deathChance' => $chances['death'],
