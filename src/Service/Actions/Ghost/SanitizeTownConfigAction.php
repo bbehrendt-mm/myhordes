@@ -387,7 +387,7 @@ class SanitizeTownConfigAction
                     break;
             }
 
-            $area = ($conf['explorable_ruin_params']['space']['x'] ?? 13) * ($conf['explorable_ruin_params']['space']['x'] ?? 13);
+            $area = ($conf['explorable_ruin_params']['space']['x'] ?? 13) * ($conf['explorable_ruin_params']['space']['y'] ?? 13);
             if ($area !== 169) {
                 $factor = max($area/169,0.1);
                 $conf['explorable_ruin_params']['zombies'] = [
@@ -459,6 +459,7 @@ class SanitizeTownConfigAction
                 case 'low':
                     $conf['times']['exploration']['normal'] = '+3min';
                     $conf['times']['exploration']['collec'] = '+5min30sec';
+                    break;
                 case 'normal':
                     $tc = $this->conf->getTownConfigurationByType( $base )->getData();
                     $conf['times']['exploration']['normal'] = $tc['times']['exploration']['normal'] ?? '+5min';

@@ -104,7 +104,7 @@ enum TownSetting: string implements Configuration
     //<editor-fold desc="Town E-Ruin Zombie Settings">
     case Section_Explorable_Zombies = '--section--/Explorable/Zombies';
     case ERuinZombiesInitial = 'explorable_ruin_params.zombies.initial';
-    case ERuinZombiesDaily = 'explorable_ruin_params.plan_limits.daily';
+    case ERuinZombiesDaily = 'explorable_ruin_params.zombies.daily';
     //</editor-fold>
 
     //</editor-fold>
