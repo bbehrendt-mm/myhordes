@@ -12,8 +12,13 @@ export const GifImage = (props: Omit<ImageConfig, 'image'> & {src: string, image
     const canvasRef = React.useRef(document.createElement('canvas'));
 
     useEffect(() => {
+            let active = true;
+
             // use external library to parse and draw gif animation
-            gifler(props.src).frames(canvasRef.current, (ctx, frame) => {
+            gifler(props.src).frames(canvasRef.current, function(this: {stop: () => void}, ctx, frame) {
+                // stop the animation once the image has been replaced or removed
+                if (!active) return this.stop();
+
                 // update canvas size
                 canvasRef.current.width = frame.width;
                 canvasRef.current.height = frame.height;
@@ -22,7 +27,9 @@ export const GifImage = (props: Omit<ImageConfig, 'image'> & {src: string, image
                 // update Konva.Image
                 imageRef.current?.getLayer()?.batchDraw();
             });
-    }, []);
+
+            return () => { active = false; }
+    }, [props.src]);
 
     return (
         <Image {...props} src={null} ref={imageRef} image={canvasRef.current} />
