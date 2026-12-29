@@ -69,7 +69,7 @@ const HordesEventCreatorEventListing = ( {event,editEvent,deleteEvent}: {
     return (
         <div className={`note ${event.own ? 'green-note' : ''} note-event-custom`}>
             <div className="row row-flex v-center">
-                { event.own || globals.is_reviewer && <>
+                { (event.own || globals.is_reviewer) && <>
                     { !event.published && event.proposed && <i className="fas fa-envelope-circle-check" title={globals.strings.common.verification_pending}/> }
                     { event.ended && <img alt="" src={globals.strings.common.offline_icon}/> }
                     { event.published && !event.started && <i className="fas fa-clock" title={globals.strings.common.start_pending}/> }

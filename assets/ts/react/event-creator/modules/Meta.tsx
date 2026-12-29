@@ -130,7 +130,7 @@ const HordesEventMetaEditor = ( {lang, uuid, meta, replace}: {
                                     <div className="padded cell right"><button onClick={() => {
                                         setEditing(false);
                                         globals.api.setMeta( uuid, lang, editorTitle.current.value, editorDescription.current.value, editorShort.current.value ).then(m => replace(m.meta))
-                                        replace({name: editorTitle.current.value, desc: editorDescription.current.value});
+                                        replace({lang, name: editorTitle.current.value, short: editorShort.current.value, description: editorDescription.current.value});
                                     }} className="small">{ globals.strings.common.save }</button></div>
                                 </div>
                             </> }
