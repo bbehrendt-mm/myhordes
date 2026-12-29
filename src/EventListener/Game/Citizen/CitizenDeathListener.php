@@ -50,7 +50,13 @@ final class CitizenDeathListener implements ServiceSubscriberInterface
                 $maxDistance = min($maxDistance, 11);
             }
 
-            $spawnZone = $this->getService(RandomGenerator::class)->pickLocationBetweenFromList($event->town->getZones()->toArray(), $minDistance, $maxDistance);
+            // There may be no zone that is far enough away on small maps, so get closer to the town until there is one
+            $zones = $event->town->getZones()->toArray();
+            do {
+                $spawnZone = $this->getService(RandomGenerator::class)->pickLocationBetweenFromList($zones, $minDistance, $maxDistance);
+            } while (!$spawnZone && --$minDistance > 0);
+            if (!$spawnZone) return;
+
             $soulItem = $this->getService(ItemFactory::class)->createItem( "soul_blue_#00");
             $soulItem->setFirstPick(true);
             $this->getService(InventoryHandler::class)->forceMoveItem($spawnZone->getFloor(), $soulItem);
