@@ -453,6 +453,11 @@ class HTMLConverterFromBlocks {
         return HTMLConverterFromBlocks.rangeBlock(b.nodeText, t, a);
     }
 
+    // Marks the beginning and end of code, so that whitespaces within it are preserved by postprocessReverseText
+    private static wrapCode( b: TwinoInterimBlock, t: string ): string {
+        return `\uE000${HTMLConverterFromBlocks.wrapBlock( b, t ).replace(/[\uE000\uE001]/g, '')}\uE001`;
+    }
+
     public static anyBlocks( blocks: Array<TwinoInterimBlock>, parent: HTMLElement|null ): string {
 
         let cursor = 0;
@@ -505,7 +510,7 @@ class HTMLConverterFromBlocks {
                     else ret += HTMLConverterFromBlocks.wrapBlock( block, block.nodeName );
                     break;
                 case 'pre':
-                    ret += HTMLConverterFromBlocks.wrapBlock( block, 'code' );
+                    ret += HTMLConverterFromBlocks.wrapCode( block, 'code' );
                     break;
                 case 'span':
                     if (block.hasClass('quoteauthor')) {
@@ -523,7 +528,7 @@ class HTMLConverterFromBlocks {
                     else if (block.hasClass('big'))
                         ret += HTMLConverterFromBlocks.wrapBlock( block, 'big' );
                     else if (block.hasClass('inline-code'))
-                        ret += HTMLConverterFromBlocks.wrapBlock( block, 'c' );
+                        ret += HTMLConverterFromBlocks.wrapCode( block, 'c' );
                     else if (block.hasClass('spoiler'))
                         ret += HTMLConverterFromBlocks.wrapBlock( block, 'spoiler' )
                     else ret += block.nodeText;
@@ -829,10 +834,13 @@ export default class TwinoAlikeParser {
     private static postprocessReverseText( s: string ): string {
         // Wrapped in try because it may fail on ancient browsers
         try { s = s
-            .replace(/(\[[uo]l\]|\[\/li\])/gu,"$1\n") // Add decorative line breaks into UL/OL lists
-            .replace(/(^\s+)|(\s+$)/g, '')            // Remove all space characters at the beginning and end
-            .replace( /\u{9}+/gu, ' ' )               // Replace tabs by whitespaces
-            .replace(/\p{Zs}{2,}/gu, ' ');            // Compact all whitespace sequences to a single space
+            .split(/\uE000([^\uE001]*)\uE001/)        // Every odd entry is code and must not be changed
+            .map((part, i) => i % 2 ? part : part
+                .replace(/(\[[uo]l\]|\[\/li\])/gu,"$1\n") // Add decorative line breaks into UL/OL lists
+                .replace( /\u{9}+/gu, ' ' )               // Replace tabs by whitespaces
+                .replace(/\p{Zs}{2,}/gu, ' ')             // Compact all whitespace sequences to a single space
+            ).join('')
+            .replace(/(^\s+)|(\s+$)/g, '');           // Remove all space characters at the beginning and end
         }
         catch(e) {}
         return s;
@@ -1060,7 +1068,7 @@ export default class TwinoAlikeParser {
         }
 
         if (elem.nodeType === Node.TEXT_NODE)
-            return new TwinoInterimBlock(elem.textContent.replace(/\s{2,}/,' '));
+            return new TwinoInterimBlock(elem.parentElement?.closest('pre,.inline-code') ? elem.textContent : elem.textContent.replace(/\s{2,}/,' '));
 
         return new TwinoInterimBlock( );
     }
