@@ -120,7 +120,7 @@ class UserUnlockableService implements ServiceSubscriberInterface
                     $qb->andWhere('x.type != :legacy')->setParameter('legacy', HeroXPType::Legacy->value);
 
                 if (!$include_deductions)
-                    $qb->andWhere('x.value > 0');
+                    $qb->andWhere('x.value > 0')->andWhere('(x.subject IS NULL OR x.subject != :refund)')->setParameter('refund', 'paid_skill_reset');
 
                 if (!$include_outdated)
                     $qb->andWhere('x.outdated = false');
