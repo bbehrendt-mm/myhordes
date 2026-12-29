@@ -291,9 +291,22 @@ final class TransferItemListener implements ServiceSubscriberInterface
                 return;
             }
 
+            // Only one theft or pillage per day, unless the town is in chaos
+            if ($event->actor->hasStatus('tg_steal') && !$event->actor->getTown()->getChaos()) {
+                $event->pushError(InventoryHandler::ErrorStealLimitHit);
+                return;
+            }
+
             // Check victim's house protection if they are alive
             $victim = $type_from === TransferItemType::Steal ? $event->from->getHome()->getCitizen() : $event->to->getHome()->getCitizen();
             if ($victim->getAlive()) {
+                // The actor must have entered the house in order to steal or to leave an item
+                $intrusion = $this->getService(EntityManagerInterface::class)->getRepository(HomeIntrusion::class)->findOneBy(['intruder' => $event->actor, 'victim' => $victim]);
+                if (!$intrusion || $intrusion->getSteal() !== ($type_from === TransferItemType::Steal)) {
+                    $event->pushError(InventoryHandler::ErrorStealBlocked);
+                    return;
+                }
+
                 $ch = $this->getService(CitizenHandler::class);
 
                 // Check house protection

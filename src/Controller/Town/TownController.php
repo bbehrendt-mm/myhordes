@@ -371,7 +371,7 @@ class TownController extends InventoryAwareController
         $can_recycle = !$c->getAlive() && $c->getHome()->getPrototype()->getLevel() > 1 && $c->getHome()->getRecycling() < $recycleAP;
         $protected = $this->citizen_handler->houseIsProtected($c, true, $this->getActiveCitizen());
 
-        $intrusion = $this->entity_manager->getRepository(HomeIntrusion::class)->findOneBy(['intruder' => $this->getActiveCitizen(), 'victim' => $c]);
+        $intrusion = $already_stolen ? null : $this->entity_manager->getRepository(HomeIntrusion::class)->findOneBy(['intruder' => $this->getActiveCitizen(), 'victim' => $c]);
 
         /** @var Complaint $active_complaint */
         $active_complaint = $this->entity_manager->getRepository(Complaint::class)->findByCitizens( $this->getActiveCitizen(), $c );
