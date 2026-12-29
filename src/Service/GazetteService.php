@@ -578,7 +578,8 @@ class GazetteService
      * @return bool
      */
     protected function gazette_section_role_deaths( Gazette $gazette, Town $town, int $day, array $survivors = [], array $death_inside = [], array $death_outside = [] ): bool {
-        if (!$town->getDevastated() && !$gazette->getReactorExplosion() && count($death_outside) > 0) {
+        $death_all = [...$death_inside, ...$death_outside];
+        if (!$town->getDevastated() && !$gazette->getReactorExplosion() && count($death_all) > 0) {
 
             $shaman = $guide = $cata = $ghoul = false;
             foreach ($gazette->getVotesNeeded() as $role) {
@@ -602,8 +603,11 @@ class GazetteService
 
             $criteria = [ 'type' => $type ];
 
-            if ($townTemplate = $this->select_gazette_template($gazette, $criteria, $survivors, $death_inside, $death_outside)) {
-                $variables = $this->fill_template_variables($gazette, $townTemplate, $survivors, $death_inside, $death_outside);
+            // Mention the citizen who had the role
+            $featured_cadaver = array_values( array_filter( $death_all, fn(Citizen $c) => $c->hasRole( $shaman ? 'shaman' : 'guide' ) ) )[0] ?? null;
+
+            if ($townTemplate = $this->select_gazette_template($gazette, $criteria, $survivors, $death_all, $death_outside)) {
+                $variables = $this->fill_template_variables($gazette, $townTemplate, $survivors, $death_all, $death_outside, $featured_cadaver);
                 $this->entity_manager->persist( $this->enrichLogEntry( (new GazetteLogEntry())->setDay($day)->setGazette($gazette)->setTemplate($townTemplate)->setVariables($variables) ) );
                 return true;
             } else return false;
