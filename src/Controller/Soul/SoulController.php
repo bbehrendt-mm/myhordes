@@ -98,6 +98,7 @@ class SoulController extends CustomAbstractController
     const ErrorUserUseEternalTwin            = ErrorHelper::BaseSoulErrors + 10;
     const ErrorUserConfirmToken              = ErrorHelper::BaseSoulErrors + 11;
     const ErrorUserEditUserNameTooLong       = ErrorHelper::BaseSoulErrors + 12;
+    const ErrorUserEditDescriptionTooLong    = ErrorHelper::BaseSoulErrors + 13;
 
     const ErrorCoalitionAlreadyMember        = ErrorHelper::BaseSoulErrors + 20;
     const ErrorCoalitionNotSet               = ErrorHelper::BaseSoulErrors + 21;
@@ -845,7 +846,7 @@ class SoulController extends CustomAbstractController
         $title_lang = $parser->get('title_lang', null);
         $icon  = $parser->get_int('icon', -1);
         $flag  = $parser->get('flag', '');
-        $desc  = mb_substr(trim($parser->get('desc')) ?? '', 0, 256);
+        $desc  = trim($parser->get('desc') ?? '');
         $displayName = mb_substr(trim($parser->get('displayName')) ?? '', 0, 30);
         $pronoun = $parser->get('pronoun','none', ['male','female','none']);
         $pronounTitle = $parser->get('pronounTitle','none', ['male','female','none']);
@@ -920,7 +921,13 @@ class SoulController extends CustomAbstractController
         $user->setFlag($flag === '' ? null : $flag);
 
         $desc_obj = $this->entity_manager->getRepository(UserDescription::class)->findOneBy(['user' => $user]);
-        if (!empty($desc) && $html->htmlPrepare($user, 0, ['extended','emote'], $desc, null, $insight) && $insight->text_length > 0) {
+        $desc_valid = !empty($desc) && $html->htmlPrepare($user, 0, ['extended','emote'], $desc, null, $insight) && $insight->text_length > 0;
+
+        // The limit applies to the visible text; cutting off the HTML would break its tags
+        if ($desc_valid && ($insight->text_length > 256 || mb_strlen($desc) > 4096))
+            return AjaxResponse::error(self::ErrorUserEditDescriptionTooLong);
+
+        if ($desc_valid) {
             if (!$this->user_handler->isRestricted($user, AccountRestriction::RestrictionProfileDescription)) {
                 if (!$desc_obj) $desc_obj = (new UserDescription())->setUser($user);
                 $desc_obj->setText($desc);
