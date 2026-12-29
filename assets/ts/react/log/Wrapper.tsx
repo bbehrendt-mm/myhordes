@@ -360,6 +360,7 @@ const HordesChatContainer = ({refresh, zone}: {refresh: ()=>void, zone: number})
     const currentImport = useRef<(any)=>void>(null);
 
     const sendMessage = () => {
+        if (loading) return;
         setLoading(true);
         globals.api.chat( zone, currentText.current )
             .then( v => {

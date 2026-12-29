@@ -378,6 +378,7 @@ const BuildingActions= (props: BuildingCompleteProps) => {
     const [inputValid, setInputValid] = useState<boolean>(true);
 
     const confirm = () => {
+        if (loading) return;
         setLoading(true);
         const v = input.current ? parseInt(input.current.value) : 0;
         globals.api.build(props.building.i, v)
