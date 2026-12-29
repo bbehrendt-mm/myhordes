@@ -1842,6 +1842,7 @@ class LogTemplateHandler
             ->setTown( $victim->getTown() )
             ->setDay( $victim->getTown()->getDay() )
             ->setCitizen( $actor )
+            ->setSecondaryCitizen( $victim )
             ->setTimestamp( new DateTime('now') );
     }
 
@@ -2129,7 +2130,8 @@ class LogTemplateHandler
             ->setDay( $attacker->getTown()->getDay() )
             ->setZone( $attacker->getZone() )
             ->setTimestamp( new DateTime('now') )
-            ->setCitizen( $attacker );
+            ->setCitizen( $attacker )
+            ->setSecondaryCitizen( $defender );
     }
 
     public function citizenHomeIntrusion( Citizen $intruder, Citizen $victim, bool $act ): TownLogEntry {
@@ -2143,7 +2145,8 @@ class LogTemplateHandler
             ->setDay( $intruder->getTown()->getDay() )
             ->setZone( $intruder->getZone() )
             ->setTimestamp( new DateTime('now') )
-            ->setCitizen( $intruder );
+            ->setCitizen( $intruder )
+            ->setSecondaryCitizen( $victim );
     }
 
 
@@ -2188,7 +2191,8 @@ class LogTemplateHandler
             ->setDay( $attacker->getTown()->getDay() )
             ->setZone( $attacker->getZone() )
             ->setTimestamp( new DateTime('now') )
-            ->setCitizen( $attacker );
+            ->setCitizen( $attacker )
+            ->setSecondaryCitizen( $defender );
     }
 
     public function citizenBeyondGhoulAttack( Citizen $attacker, Citizen $defender, bool $ambient  ): TownLogEntry {
