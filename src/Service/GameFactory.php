@@ -169,7 +169,7 @@ class GameFactory
         return $town;
     }
 
-    public function userCanEnterTown( Town $town, User $user, bool $whitelist_enabled = false, ?int &$error = null, bool $internal = false ): bool {
+    public function userCanEnterTown( Town $town, User $user, bool $whitelist_enabled = false, ?int &$error = null, bool $internal = false, bool $use_ticket = false ): bool {
         if (!$town->isOpen() || $town->getScheduledFor() > (new \DateTime())) {
             $error = self::ErrorTownClosed;
             return false;
@@ -227,7 +227,7 @@ class GameFactory
                     break;
             }
 
-            if (!$allowed && !$this->user_handler->checkFeatureUnlock( $user, 'f_sptkt', true )) {
+            if (!$allowed && !$this->user_handler->checkFeatureUnlock( $user, 'f_sptkt', $use_ticket )) {
                 $error = self::ErrorSoulPointsRequired;
                 return false;
             }
@@ -261,11 +261,11 @@ class GameFactory
 
         $followers = ($internal || $town->getPassword() || $whitelist_enabled) ? [] : $this->user_handler->getAvailableCoalitionMembers( $user );
 
-        if (!$this->userCanEnterTown($town,$user, $whitelist_enabled,$error,$internal))
+        if (!$this->userCanEnterTown($town,$user, $whitelist_enabled,$error,$internal, use_ticket: true))
             return null;
 
         $followers = array_filter($followers, function (User $follower) use ($town,$whitelist_enabled,$internal): bool {
-            return $this->userCanEnterTown($town,$follower,$whitelist_enabled,$e, $internal);
+            return $this->userCanEnterTown($town,$follower,$whitelist_enabled,$e, $internal, use_ticket: true);
         });
 
         if (($town->getCitizenCount() + count($followers) + 1) > $town->getPopulation()) {
