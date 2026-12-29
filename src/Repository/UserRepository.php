@@ -269,12 +269,12 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
             ->andWhere('u.email NOT LIKE :anim')->setParameter('anim', 'anim')
             ->andWhere('u.email NOT LIKE :local')->setParameter('local', "%@localhost")
             ->andWhere('u.email != u.name')
-            ->andWhere('r.points > 0')->andWhere( 'r.disabled = :false' )->andWhere( 'r.confirmed = :true' )
-            ->andWhere( 't.disabled = :false' )->andWhere( 't.event = :false' )
+            ->andWhere('r.points > 0')->andWhere( 'BIT_AND(r.disableFlag, :flag) <> :flag' )->andWhere( 'r.confirmed = :true' )
+            ->andWhere( 'BIT_AND(t.disableFlag, :flag) <> :flag' )->andWhere( 't.event = :false' )
             ->andWhere( 't.imported = :false' )
             ->groupBy('u.id')
             ->andHaving("SUM(r.points) > 0")
-            ->setParameter('false', false)->setParameter('true', true)
+            ->setParameter('false', false)->setParameter('true', true)->setParameter('flag', TownRankingProxy::DISABLE_SOULPOINTS)
             ->orderBy('allPoints', 'DESC')->addOrderBy('u.id', 'DESC');
 
         if ($season === null) $qb->andWhere('t.season IS NULL');
@@ -294,10 +294,10 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
                 ->innerJoin(CitizenRankingProxy::class, 'r', Join::ON, 'u.id = r.user')
                 ->innerJoin(TownRankingProxy::class, 't', Join::ON, 'r.town = t.id')
                 ->andWhere('u.id = :uid')->setParameter('uid', $user->getId())
-                ->andWhere('r.points > 0')->andWhere( 'r.disabled = :false' )->andWhere( 'r.confirmed = :true' )
-                ->andWhere( 't.disabled = :false' )->andWhere( 't.event = :false' )
+                ->andWhere('r.points > 0')->andWhere( 'BIT_AND(r.disableFlag, :flag) <> :flag' )->andWhere( 'r.confirmed = :true' )
+                ->andWhere( 'BIT_AND(t.disableFlag, :flag) <> :flag' )->andWhere( 't.event = :false' )
                 ->andWhere( 't.imported = :false' )
-                ->setParameter('false', false)->setParameter('true', true);
+                ->setParameter('false', false)->setParameter('true', true)->setParameter('flag', TownRankingProxy::DISABLE_SOULPOINTS);
 
             if ($season === null) $qb->andWhere('t.season IS NULL');
             else $qb->andWhere('t.season = :season')->setParameter('season', $season);
@@ -320,12 +320,12 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
             ->andWhere('u.email NOT LIKE :anim')->setParameter('anim', 'anim')
             ->andWhere('u.email NOT LIKE :local')->setParameter('local', "%@localhost")
             ->andWhere('u.email != u.name')
-            ->andWhere('r.points > 0')->andWhere( 'r.disabled = :false' )->andWhere( 'r.confirmed = :true' )
-            ->andWhere( 't.disabled = :false' )->andWhere( 't.event = :false' )
+            ->andWhere('r.points > 0')->andWhere( 'BIT_AND(r.disableFlag, :flag) <> :flag' )->andWhere( 'r.confirmed = :true' )
+            ->andWhere( 'BIT_AND(t.disableFlag, :flag) <> :flag' )->andWhere( 't.event = :false' )
             ->andWhere( 't.imported = :false' )
             ->groupBy('u.id')
             ->andHaving("SUM(r.points) > :own OR (SUM(r.points) = :own AND u.id > :uid)")->setParameter('own', max($sp,0))->setParameter('uid', $user->getId())
-            ->setParameter('false', false)->setParameter('true', true);
+            ->setParameter('false', false)->setParameter('true', true)->setParameter('flag', TownRankingProxy::DISABLE_SOULPOINTS);
 
         if ($season === null) $qb->andWhere('t.season IS NULL');
         else $qb->andWhere('t.season = :season')->setParameter('season', $season);
@@ -355,12 +355,12 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
             ->andWhere('u.email NOT LIKE :anim')->setParameter('anim', 'anim')
             ->andWhere('u.email NOT LIKE :local')->setParameter('local', "%@localhost")
             ->andWhere('u.email != u.name')->andWhere('r.points > 0')
-            ->andWhere( 'r.disabled = :false' )->andWhere( 'r.confirmed = :true' )
-            ->andWhere( 't.disabled = :false' )->andWhere( 't.event = :false' )
+            ->andWhere( 'BIT_AND(r.disableFlag, :flag) <> :flag' )->andWhere( 'r.confirmed = :true' )
+            ->andWhere( 'BIT_AND(t.disableFlag, :flag) <> :flag' )->andWhere( 't.event = :false' )
             ->andWhere( 't.imported = :false' )
             ->groupBy('u.id')
             ->andHaving("SUM(r.points) > 0")
-            ->setParameter('false', false)->setParameter('true', true);
+            ->setParameter('false', false)->setParameter('true', true)->setParameter('flag', TownRankingProxy::DISABLE_SOULPOINTS);
 
         if ($season === null) $qb->andWhere('t.season IS NULL');
         else $qb->andWhere('t.season = :season')->setParameter('season', $season);
