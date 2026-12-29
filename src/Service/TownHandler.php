@@ -57,8 +57,8 @@ class TownHandler
 
     private EstimateZombieAttackAction $estimateZombieAttacks;
 
-    private ?TownWaterConsumptionSummary $waterConsumptionSummaryPreDay = null;
-    private ?TownWaterConsumptionSummary $waterConsumptionSummaryPostDay = null;
+    /** @var array<string, TownWaterConsumptionSummary> */
+    private array $waterConsumptionSummaries = [];
 
     public function __construct(
         EntityManagerInterface $em, InventoryHandler $ih, LogTemplateHandler $lh,
@@ -426,8 +426,8 @@ class TownHandler
      * @return TownWaterConsumptionSummary
      */
     public function calculate_town_water_consumption(Town $town, bool $postDayChange = false): TownWaterConsumptionSummary {
-        if ($postDayChange && $this->waterConsumptionSummaryPostDay !== null) return $this->waterConsumptionSummaryPostDay;
-        if (!$postDayChange && $this->waterConsumptionSummaryPreDay !== null) return $this->waterConsumptionSummaryPreDay;
+        $key = "{$town->getId()}-{$town->getDay()}-" . ($postDayChange ? 'post' : 'pre');
+        if (isset($this->waterConsumptionSummaries[$key])) return $this->waterConsumptionSummaries[$key];
 
         $summary = new TownWaterConsumptionSummary();
 
@@ -482,10 +482,7 @@ class TownHandler
             $summary->addBuilding($building->getPrototype(), $water, $active);
         }
 
-        if ($postDayChange) $this->waterConsumptionSummaryPostDay = $summary;
-        else $this->waterConsumptionSummaryPreDay = $summary;
-
-        return $summary;
+        return $this->waterConsumptionSummaries[$key] = $summary;
     }
 
     public function calculate_watch_def(Town $town, int $day = 0){
