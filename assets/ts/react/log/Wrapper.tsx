@@ -88,7 +88,7 @@ const HordesLogWrapper = (props: mountProps) => {
 
         if (r.status === 400) {
             r.text().then(t => {
-                if (t === 'TOAST FAILURE..') setToastError(true);
+                if (t === 'TOAST FAILURE.') setToastError(true);
                 else handle();
             }).catch( (e) => {
                 handle()
@@ -235,7 +235,7 @@ const HordesLogWrapper = (props: mountProps) => {
         <div ref={container} className="log-container" data-disabled={(interactive || loading) ? 'none' : 'blocked'}>
             <div className={`log ${props.inlineDays ? 'days-inline' : ''}`}>
                 { errorText && !toastError && <div className="note note-critical">{ errorText }</div> }
-                { toastError && <div className="note note-critical">{ strings.errors.toast_error }</div> }
+                { toastError && <div className="note note-critical">{ strings?.errors?.toast_error }</div> }
                 <HordesLogContentContainer day={currentDay} today={currentDay === props.day}
                     manipulate={manipulations > 0} purge={purges > 0}
                     loading={loading} data={currentData} placeholder={placeholder} indicators={props.indicators}
