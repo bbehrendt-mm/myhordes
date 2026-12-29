@@ -96,13 +96,13 @@ class SanitizeTownConfigAction
         }
 
         // Explorable ruins with more than 3 floors need CROW permissions
-        if ($rules['explorable_ruin_params']['space']['floors'] ?? 0 > 3) {
+        if (($rules['explorable_ruin_params']['space']['floors'] ?? 0) > 3) {
             $elevation = max($elevation, User::USER_LEVEL_CROW);
             if ($trimTo < User::USER_LEVEL_CROW) $rules['explorable_ruin_params']['space']['floors'] = 3;
         }
 
         // Explorable ruins with more than 20 rooms need CROW permissions
-        if ($rules['explorable_ruin_params']['room_config']['total'] ?? 0 > 20) {
+        if (($rules['explorable_ruin_params']['room_config']['total'] ?? 0) > 20) {
             $elevation = max($elevation, User::USER_LEVEL_CROW);
             if ($trimTo < User::USER_LEVEL_CROW) $rules['explorable_ruin_params']['room_config']['total'] = 20;
         }
