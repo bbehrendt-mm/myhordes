@@ -739,7 +739,7 @@ class InventoryAwareController extends CustomAbstractController
                     $inventories = [$citizen->getHome()->getChest()];
 
                 foreach ($inventories as $inventory)
-                    if ($inventory->getItems()->contains( $return ))
+                    if ($inventory?->getItems()->contains( $return ))
                         return true;
 
             return false;
