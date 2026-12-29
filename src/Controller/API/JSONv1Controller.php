@@ -363,7 +363,7 @@ class JSONv1Controller extends CoreController {
         $language_id = $this->getRequestParam('language');
 
         $season = null;
-        if ($season_id === null)
+        if ($season_id === false)
             $season = $this->entity_manager->getRepository(Season::class)->findOneBy(['current' => true]);
         elseif (is_numeric( $season_id )) {
             $n = (int)$season_id;
