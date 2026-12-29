@@ -165,7 +165,7 @@ class GhostController extends CustomAbstractController
             'mayorTowns' => $open_town,
             'canMayorTowns' => $this->isGranted( 'mayor', LobbyCapabilityEnum::Town ),
             'mayorBlocked' => $user->getDecidingActiveAutomaticAccountMarkersFor( AutomaticAccountMarkerType::Mayor ),
-            'tooMany' => $em->getRepository(Town::class)->count(['mayor' => true]) > 14,
+            'tooMany' => $em->getRepository(Town::class)->count(['mayor' => true]) > 20,
         ]));
     }
 }
