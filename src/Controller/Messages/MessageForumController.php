@@ -974,9 +974,12 @@ class MessageForumController extends MessageController
             'oracle' => array_map($hydrate_post, $em->getRepository(Post::class)->findOracleAnnounces($thread))
         ];
 
+        $global_marker = $em->getRepository(ThreadReadMarker::class)->findGlobalAndUser( $user );
+        $last_read_id = max( $global_marker?->getPost()->getId() ?? 0, $marker->getPost()?->getId() ?? 0 );
+
         foreach ($posts as $post){
             /** @var $post Post */
-            if ($marker->getPost() === null || $marker->getPost()->getDate() < $post->getDate())
+            if ($post->getId() > $last_read_id)
                 $post->setNew();
         }
 
