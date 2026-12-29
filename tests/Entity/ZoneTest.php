@@ -15,8 +15,6 @@ use App\Entity\Zone;
 use App\Entity\ZoneActivityMarker;
 use App\Enum\ZoneActivityMarkerType;
 use DateTime;
-use Doctrine\ORM\Tools\SchemaTool;
-use Doctrine\ORM\Tools\ToolsException;
 use LogicException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -31,9 +29,6 @@ final class ZoneTest extends KernelTestCase
     private $entityManager;
 
 
-	/**
-	 * @throws ToolsException
-	 */
 	protected function setUp(): void
     {
         $kernel = self::bootKernel([
@@ -47,9 +42,6 @@ final class ZoneTest extends KernelTestCase
         $this->entityManager = $kernel->getContainer()
             ->get('doctrine')
             ->getManager();
-
-        $schemaTool = new SchemaTool($this->entityManager);
-        $schemaTool->updateSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
     }
 
 
@@ -129,8 +121,8 @@ final class ZoneTest extends KernelTestCase
     {
         $town = new Town();
         $townClass = new TownClass();
-        $townClass->setName("small");
-        $townClass->setLabel("small");
+        $townClass->setName("test");
+        $townClass->setLabel("test");
         $townClass->setRanked(true);
         $townClass->setOrderBy(0);
         $town->setName("test");
@@ -155,10 +147,10 @@ final class ZoneTest extends KernelTestCase
         $job->setHeroic(true);
         $job->setDescription("scout");
 
-        $tent = (new CitizenHomePrototype())->setIcon("")->setLabel("")->setLevel(1)->setAp(1)->setDefense(1)
+        $tent = (new CitizenHomePrototype())->setIcon("")->setLabel("")->setLevel(1000)->setAp(1)->setDefense(1)
             ->setAllowSubUpgrades(true)->setTheftProtection(false);
 
-        $cause = (new CauseOfDeath())->setIcon("")->setLabel("")->setDescription("")->setRef(1);
+        $cause = (new CauseOfDeath())->setIcon("")->setLabel("")->setDescription("")->setRef(1000);
         $this->entityManager->persist($job);
         $this->entityManager->persist($tent);
         $this->entityManager->persist($cause);

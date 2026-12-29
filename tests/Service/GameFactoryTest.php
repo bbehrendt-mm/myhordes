@@ -10,8 +10,10 @@ use App\Service\GameProfilerService;
 use App\Service\RandomGenerator;
 use App\Structures\TownSetup;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Mercure\Jwt\StaticTokenProvider;
+use Symfony\Component\Mercure\MockHub;
 use Symfony\Component\Translation\Translator;
 
 class GameFactoryTest extends KernelTestCase
@@ -31,9 +33,6 @@ class GameFactoryTest extends KernelTestCase
         $this->entityManager = $kernel->getContainer()
             ->get('doctrine')
             ->getManager();
-
-		$schemaTool = new SchemaTool($this->entityManager);
-		$schemaTool->updateSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
     }
 
     public function testTownCreation()
@@ -86,6 +85,10 @@ class GameFactoryTest extends KernelTestCase
 
         // (2) use static::getContainer() to access the service container
         $container = static::getContainer();
+        
+        $container->set(HubInterface::class, new MockHub(
+            'http://mercure.test', new StaticTokenProvider('token'), fn() => 'id'
+        ));
 
         // (3) run some service & test the result
         /** @var GameFactory $gameFactory */
@@ -95,7 +98,12 @@ class GameFactoryTest extends KernelTestCase
 
         // Let's create a small town
         $town = $gameFactory->createTown(new TownSetup('small', language: 'en', population: 40));
-        $users = $this->entityManager->getRepository(User::class)->findBy([], [], $town->getPopulation());
+
+        // The town and users must belong to the entity manager used by the game factory
+        $entityManager = $container->get(EntityManagerInterface::class);
+        $entityManager->persist($town);
+        $entityManager->flush();
+        $users = $entityManager->getRepository(User::class)->findBy([], [], $town->getPopulation());
 
         foreach ($users as $user) {
             $errors = 0;
