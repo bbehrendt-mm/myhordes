@@ -649,7 +649,7 @@ class TownHomeController extends TownController
         $citizen = $user->getActiveCitizen();
 
         /** @var PrivateMessageThread $thread */
-        $threads = $em->getRepository(PrivateMessageThread::class)->findBy( ['recipient' => $citizen] );
+        $threads = $em->getRepository(PrivateMessageThread::class)->findNonArchived( $citizen );
         foreach ($threads as $thread){
             $posts = $thread->getMessages();
 
@@ -678,7 +678,7 @@ class TownHomeController extends TownController
         $citizen = $user->getActiveCitizen();
 
         /** @var PrivateMessageThread $thread */
-        $threads = $em->getRepository(PrivateMessageThread::class)->findBy( ['recipient' => $citizen] );
+        $threads = $em->getRepository(PrivateMessageThread::class)->findNonArchived( $citizen );
         foreach ($threads as $thread){
             $thread->setArchived(true);
             $posts = $thread->getMessages();
