@@ -53,7 +53,11 @@ class CustomAbstractCoreController extends AbstractController {
                 return [];
             }
 
-            $messages = $session->getFlashBag()->all();
+            // Messages from classic controllers contain a counter to preserve their order, see CustomAbstractController::addFlash()
+            $messages = array_map(
+                fn(array $m) => array_map( fn($message) => is_array($message) ? $message[0] : $message, $m ),
+                $session->getFlashBag()->all()
+            );
 
             return $byType ? $messages : array_reduce($messages, fn(array $c, array $m) => [...$c,...$m], []);
         } catch (\Throwable $e) {
