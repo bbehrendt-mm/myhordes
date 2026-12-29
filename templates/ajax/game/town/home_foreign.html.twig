@@ -210,8 +210,10 @@
                 <h5>{% trans from 'game' %}Meine Spezialaktionen{% endtrans %}</h5>
                 {# @var complaint \App\Entity\Complaint|null #}
                 {% if complaints|length > 0 %}
+                    {# Some complaints count more than once #}
+                    {% set num_complaints = complaints|reduce((sum, complaint) => sum + complaint.count, 0) %}
                     <div class="note">
-                        {{ '{citizen} hat bereits {num} Anzeige(n).'|trans({'{citizen}': owner.name, '{num}': '<b>' ~ complaints|length ~ '</b>'}, 'game')|raw }}<br />
+                        {{ '{citizen} hat bereits {num} Anzeige(n).'|trans({'{citizen}': owner.name, '{num}': '<b>' ~ num_complaints ~ '</b>'}, 'game')|raw }}<br />
                         {% set names = ['', 'Verbannung'|trans({},'game'), 'Todesstrafe'|trans({},'game') ] %}
                         {% if complaint is not null and complaint.severity > 0 %}
                             {{ 'Eine davon stammt von dir. Du hast {punishment} gefordert.'|trans({'{punishment}': '<b>' ~ names[complaint.severity] ~ '</b>'}, 'game')|raw }}<br />
