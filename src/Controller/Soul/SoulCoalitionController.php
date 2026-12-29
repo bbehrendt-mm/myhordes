@@ -524,7 +524,7 @@ class SoulCoalitionController extends SoulController
         if (!$shoutbox || $this->user_handler->isRestricted( $user, AccountRestriction::RestrictionOrganization )) return AjaxResponse::error( ErrorHelper::ErrorPermissionError );
 
         $last_chat_entries = $this->entity_manager->getRepository(ShoutboxEntry::class)->findBy(
-            ['type' => ShoutboxEntry::SBEntryTypeChat], ['timestamp' => 'DESC'], 10
+            ['shoutbox' => $shoutbox, 'type' => ShoutboxEntry::SBEntryTypeChat], ['timestamp' => 'DESC'], 10
         );
         if (count($last_chat_entries) === 10 && $last_chat_entries[9]->getTimestamp()->getTimestamp() > (time() - 30))
             return AjaxResponse::error( ErrorHelper::ErrorActionNotAvailable );
