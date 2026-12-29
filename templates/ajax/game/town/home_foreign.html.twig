@@ -447,7 +447,7 @@
                     {% if not already_stolen %}
                     <div class="help">{{'Jetzt, da {citizen} tot ist, kannst du ihm einen <strong>Gegenstand klauen</strong>, wenn du möchtest...'|trans({citizen: owner}, 'game')|raw}}</div>
                     {% endif %}
-                    <p>{{'Beim Durchwühlen seines Hauses entdeckst du folgende Dinge:'|trans({ref: owner}, 'game')}}</p>
+                    <p>{{'Beim Durchwühlen seines Hauses entdeckst du folgende Dinge:'|trans({citizen: owner}, 'game')}}</p>
                     <hordes-inventory
                             id="foreign-home-inventory-{{ owner.id }}" data-react-mount="foreign-home-inventory-{{ owner.id }}"
                             data-etag="{{ date().timestamp }}" data-locked="{{ already_stolen ? '1' : '0' }}"
