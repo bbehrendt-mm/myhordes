@@ -557,12 +557,18 @@ class ActionHandler
         if ( in_array($recipe->getType(), $workshop_types) && (($citizen->getAp() + $citizen->getBp()) < $ap || $this->citizen_handler->isTired( $citizen )) )
             return ErrorHelper::ErrorNoAP;
 
+        // Inside a ruin, use the floor of the current room
+        $ex = $citizen->activeExplorerStats();
+        $floor = $ex
+            ? $this->entity_manager->getRepository(RuinZone::class)->findOneByPosition($citizen->getZone(), $ex->getX(), $ex->getY(), $ex->getZ())->getFloor()
+            : $citizen->getZone()?->getFloor();
+
         $source_inv = in_array($recipe->getType(), $workshop_types) ? [ $t_inv ] : ($citizen->getZone() ? [$c_inv] : [$c_inv, $citizen->getHome()->getChest() ]);
-        $target_inv = in_array($recipe->getType(), $workshop_types) ? [ $t_inv ] : ($citizen->getZone() ? ($citizen->getZone()->getX() != 0 || $citizen->getZone()->getY() != 0 ? [$c_inv,$citizen->getZone()->getFloor()] : [$c_inv])  : [$c_inv, $citizen->getHome()->getChest()]);
+        $target_inv = in_array($recipe->getType(), $workshop_types) ? [ $t_inv ] : ($citizen->getZone() ? ($citizen->getZone()->getX() != 0 || $citizen->getZone()->getY() != 0 ? [$c_inv,$floor] : [$c_inv])  : [$c_inv, $citizen->getHome()->getChest()]);
         $target_inv_do = (in_array($recipe->getType(), $workshop_types) || $citizen->getZone()) ? $target_inv : [...$target_inv, $t_inv];
 
         if (!in_array($recipe->getType(), $workshop_types) && $citizen->getZone() && $this->conf->getTownConfiguration($town)->get(TownSetting::OptModifierFloorAsmbly))
-            $source_inv[] = $citizen->getZone()->getFloor();
+            $source_inv[] = $floor;
 
         $items = $this->inventory_handler->fetchSpecificItems( $source_inv, $recipe->getSource() );
         if (empty($items)) return ErrorHelper::ErrorItemsMissing;

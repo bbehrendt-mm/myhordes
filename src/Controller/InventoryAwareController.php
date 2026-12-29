@@ -383,7 +383,7 @@ class InventoryAwareController extends CustomAbstractController
                     $av_inv[] =  $this->getActiveCitizen()->getZone()->getFloor();
                 else {
                     $ex = $this->getActiveCitizen()->activeExplorerStats();
-                    $ruinZone = $this->entity_manager->getRepository(RuinZone::class)->findOneByPosition($this->getActiveCitizen()->getZone(), $ex->getX(), $ex->getY());
+                    $ruinZone = $this->entity_manager->getRepository(RuinZone::class)->findOneByPosition($this->getActiveCitizen()->getZone(), $ex->getX(), $ex->getY(), $ex->getZ());
                     $av_inv[] = $ruinZone->getFloor();
                 }
             }
@@ -411,7 +411,12 @@ class InventoryAwareController extends CustomAbstractController
         $town = $this->getActiveCitizen()->getTown();
         $source_inv = $this->getActiveCitizen()->getZone() ? [ $this->getActiveCitizen()->getInventory() ] : [ $this->getActiveCitizen()->getInventory(), $this->getActiveCitizen()->getHome()->getChest() ];
 
-        if ($this->getActiveCitizen()->getZone() && $this->getTownConf()->get( TownSetting::OptModifierFloorAsmbly )) $source_inv[] = $this->getActiveCitizen()->getZone()->getFloor();
+        if ($this->getActiveCitizen()->getZone() && $this->getTownConf()->get( TownSetting::OptModifierFloorAsmbly )) {
+            $ex = $this->getActiveCitizen()->activeExplorerStats();
+            $source_inv[] = $ex
+                ? $this->entity_manager->getRepository(RuinZone::class)->findOneByPosition($this->getActiveCitizen()->getZone(), $ex->getX(), $ex->getY(), $ex->getZ())->getFloor()
+                : $this->getActiveCitizen()->getZone()->getFloor();
+        }
 
         $recipes = $this->entity_manager->getRepository(Recipe::class)->findByType( [Recipe::ManualAnywhere, $inside ? Recipe::ManualInside : Recipe::ManualOutside] );
         $out = [];
@@ -1063,7 +1068,7 @@ class InventoryAwareController extends CustomAbstractController
                     $secondary_inv = $zone->getFloor();
                 } else {
                     $ex = $this->getActiveCitizen()->activeExplorerStats();
-                    $ruinZone = $this->entity_manager->getRepository(RuinZone::class)->findOneByPosition($this->getActiveCitizen()->getZone(), $ex->getX(), $ex->getY());
+                    $ruinZone = $this->entity_manager->getRepository(RuinZone::class)->findOneByPosition($this->getActiveCitizen()->getZone(), $ex->getX(), $ex->getY(), $ex->getZ());
                     $secondary_inv = $ruinZone->getFloor();
                 }
             } else {
