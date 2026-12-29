@@ -81,7 +81,7 @@ class MapMaker
             if (!$spawning_ruin) continue;
 
             $maxDistance = $conf->get(TownSetting::ERuinMaxDistanceFromTown);
-            $spawn_zone = $this->random->pickLocationBetweenFromList($zone_list, $spawning_ruin->getMinDistance(), $maxDistance, ['prototype_id' => null]);
+            $spawn_zone = $this->random->pickLocationBetweenFromList($zone_list, $spawning_ruin->getMinDistance(), $maxDistance, ['prototype' => null]);
 
             if ($spawn_zone) {
                 $spawn_zone->setPrototype($spawning_ruin);
