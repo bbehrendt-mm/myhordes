@@ -322,7 +322,7 @@ class CommonsController extends CustomAbstractCoreController
      */
     #[Route(path: '/apps/{id<\d+>}', name: 'app_put', methods: ['PUT'])]
     public function app_put(#[MapEntity(id: 'id')] ExternalApp $app, EntityManagerInterface $em, RandomGenerator $rand): JsonResponse {
-        if ($app->getLinkOnly() || $app->getOwner() === null || $app->getOwner()->getId() !== $this->getUser()?->getId())
+        if (!$app->getActive() || $app->getLinkOnly() || $app->getOwner() === null || $app->getOwner()->getId() !== $this->getUser()?->getId())
             return new JsonResponse([], Response::HTTP_FORBIDDEN);
 
         $s = '';

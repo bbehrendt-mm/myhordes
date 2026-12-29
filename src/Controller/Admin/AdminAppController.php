@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Enum\Configuration\MyHordesSetting;
 use App\Response\AjaxResponse;
 use App\Service\Actions\Mercure\BroadcastViaMercureAction;
+use App\Service\Actions\Security\GenerateKeyAction;
 use App\Service\ErrorHelper;
 use App\Service\JSONRequestParser;
 use App\Service\Media\MediaService;
@@ -70,13 +71,19 @@ class AdminAppController extends AdminActionController
      */
     #[Route(path: 'api/admin/apps/toggle/{id<\d+>}', name: 'admin_toggle_ext_app')]
     #[AdminLogProfile(enabled: true)]
-    public function ext_app_toggle(int $id, JSONRequestParser $parser, BroadcastViaMercureAction $broadcast): Response {
+    public function ext_app_toggle(int $id, JSONRequestParser $parser, BroadcastViaMercureAction $broadcast, GenerateKeyAction $generateKey): Response {
         if (!$this->isGranted('ROLE_SUB_ADMIN')) return AjaxResponse::error( ErrorHelper::ErrorPermissionError );
 
         $app = $this->entity_manager->getRepository(ExternalApp::class)->find($id);
         if ($app === null ) return AjaxResponse::error( ErrorHelper::ErrorInvalidRequest );
 
         $app->setActive( (bool)$parser->get('on', true) );
+
+        // Re-enabling an app after its testing period has expired grants it a new key and a new testing period
+        if ($app->getActive()) {
+            if ($app->isTestingExpired()) $app->restartTestingPeriod();
+            if (!$app->getLinkOnly() && empty($app->getSecret())) $app->setSecret( $generateKey(32) );
+        }
 
         $this->entity_manager->persist($app);
         try {
@@ -181,7 +188,8 @@ class AdminAppController extends AdminActionController
         }
 
         if ($app->getLinkOnly()) $app->setSecret(null);
-        elseif ( empty($app->getSecret()) || (bool)$parser->get('rekey') ) {
+        // Disabled apps without a key (e.g. because it was revoked) only get a new one once they are enabled again
+        elseif ( empty($app->getSecret()) ? $app->getActive() : (bool)$parser->get('rekey') ) {
             $s = '';
             for ($i = 0; $i < 32; $i++) $s .= $rand->pick(['0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f']);
             $app->setSecret( $s );

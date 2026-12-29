@@ -7,6 +7,8 @@ use App\Structures\Media\MediaCollectionList;
 use App\Structures\Media\MediaVariant;
 use App\Traits\Entity\DoctrineExtensions;
 use App\Traits\Entity\LinksMedia;
+use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\Table;
 use Doctrine\ORM\Mapping\UniqueConstraint;
@@ -21,6 +23,8 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 class ExternalApp
 {
     use DoctrineExtensions, LinksMedia;
+
+    public const string TESTING_PERIOD = '+3 months';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -51,6 +55,14 @@ class ExternalApp
 
     #[ORM\Column(nullable: true)]
     private ?bool $wiki = null;
+
+    /**
+     * Raw start of the current testing period.
+     * Use getTestingSince() to account for apps without a recorded start.
+     */
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $testingSince = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -130,10 +142,41 @@ class ExternalApp
     }
     public function setTesting(?bool $testing): self
     {
+        // The testing period only starts when entering testing mode
+        if (!$testing) $this->testingSince = null;
+        elseif (!$this->testing) $this->restartTestingPeriod();
+
         $this->testing = $testing;
 
         return $this;
     }
+
+    /**
+     * Start of the current testing period, or null if the app is not in testing mode.
+     */
+    public function getTestingSince(): ?DateTimeImmutable
+    {
+        return $this->testing ? $this->testingSince : null;
+    }
+
+    public function restartTestingPeriod(): self
+    {
+        $this->testingSince = new DateTimeImmutable();
+
+        return $this;
+    }
+
+    public function getTestingExpiration(): ?DateTimeImmutable
+    {
+        return $this->getTestingSince()?->modify( self::TESTING_PERIOD );
+    }
+
+    public function isTestingExpired(): bool
+    {
+        $expiration = $this->getTestingExpiration();
+        return $expiration !== null && $expiration <= new DateTimeImmutable();
+    }
+
     public function getLinkOnly(): ?bool
     {
         return $this->linkOnly;

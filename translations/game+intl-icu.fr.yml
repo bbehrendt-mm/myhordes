@@ -3358,3 +3358,4 @@ Cordon-Bleu-Koch_f: Cheffe Kurudon Bleu
 'Ich habe Soylent Green erfunden_f': 'J''ai inventé le Soleil Vert'
 'Gott schickt Fleisch, und der Teufel schickt Köche': 'Dieu envoie la viande et le diable, les cuisiniers.'
 'Gott schickt Fleisch, und der Teufel schickt Köche_f': 'Dieu envoie la viande et le diable, les cuisinières.'
+'Der Testzeitraum deiner Anwendung {app} ist abgelaufen. Dein API Key wurde automatisch deaktiviert und deine App wurde gesperrt. Wenn du deine App veröffentlichen oder weiter testen möchtest, kontaktiere bitte den technischen Support.': 'La période de test de ton application "{app}" a expiré. Ta clé d''API a donc été révoquée automatiquement et l''application a été désactivée. Si tu souhaites publier l''application ou continuer à la tester, merci de contacter le support technique.'
