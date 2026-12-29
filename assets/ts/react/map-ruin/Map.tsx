@@ -93,7 +93,33 @@ export const MapCore = (props: {setup: MapSetup, properties: MapProperties}) => 
     )
 
     useEffect(() => {
+        let cancelled = false;
+
+        // Try again if an image can not be loaded. If it still fails, use an empty image, as a broken one can not be drawn
+        const loadImage = (src: string, attempts: number = 3) => {
+            const loaded = (image: HTMLImageElement) => {
+                if (cancelled) return;
+                imageCache.current[src] = image;
+                setMissingImages( s=> s - 1);
+            }
+
+            const image = document.createElement('img');
+            image.onload = () => loaded(image);
+            image.onerror = () => {
+                if (cancelled) return;
+                if (attempts > 0) window.setTimeout(() => loadImage(src, attempts - 1), 1000);
+                else {
+                    console.error(`Could not load image '${src}'.`);
+                    const empty = document.createElement('canvas');
+                    empty.width = empty.height = 1;
+                    loaded(empty as unknown as HTMLImageElement);
+                }
+            }
+            image.src = src;
+        }
+
         globals.api.assets(props.properties.theme).then(a => {
+            if (cancelled) return;
             setThemeAssets(a);
             const sources = [a.fog[0], a.fog[1]];
             [
@@ -107,20 +133,11 @@ export const MapCore = (props: {setup: MapSetup, properties: MapProperties}) => 
             setMissingImages( sources.length );
             setTotalImages( sources.length );
 
-            sources.forEach( src => {
-                const loaded = () => {
-                    setMissingImages( s=> s - 1);
-                    imageCache.current[src] = image;
-                }
-
-                const image = document.createElement('img');
-                image.src = src;
-                image.onload = loaded;
-                image.onerror = loaded;
-            } )
+            sources.forEach( src => loadImage(src) );
         });
 
         return () => {
+            cancelled = true;
             imageCache.current = {};
             setThemeAssets(null);
             setMissingImages(-1);
