@@ -574,6 +574,10 @@ class MapMaker
             foreach ($zones as &$zone)
                 $total_zombies += ($zone_db[$zone->getX()][$zone->getY()] = $zone->getStartZombies() ?? 0);
 
+            // Zombies can only spread from zones that already contain zombies, so make sure there is at least one
+            if ($total_zombies <= 0 && $spawn_zone = $this->random->pick( array_filter( $zones, fn(Zone $z) => !$z->isTownZone() ) ))
+                $total_zombies = $zone_db[$spawn_zone->getX()][$spawn_zone->getY()] = 1;
+
             // Step 3: Spread until the min zombie count is reached again
             while ( !$this->aboveMinNumberOfZombies($total_zombies, $conf, $d) )
                 $total_zombies += $fun_cycle();
