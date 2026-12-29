@@ -3428,38 +3428,62 @@
                   "description": "\"Excavated\", 1 if the zone has been excavated by a scavenger.",
                   "example": 0
                 },
-                "km": {
+                "tag": {
                   "type": "integer",
-                  "description": "Distance to town (in KM)",
-                  "example": 10
+                  "description": "ID of the zone marker. Only available if a marker is set for this zone",
+                  "example": 5
                 },
-                "zombies": {
+                "danger": {
                   "type": "integer",
-                  "description": "Number of zombies on this zone",
-                  "example": 0
+                  "enum": [0, 1, 2, 3],
+                  "description": "Danger level; 0: no zombies, 1: 1 to 2 zombies, 2: 3 to 5 zombies, 3: more than 5 zombies. Only available if the zone has been visited on the current day",
+                  "example": 1
                 },
-                "is_town": {
-                  "type": "boolean",
-                  "description": "True if this is the town zone",
-                  "example": false
+                "details": {
+                  "type": "object",
+                  "properties": {
+                    "z": {
+                      "type": "integer",
+                      "description": "Number of zombies. Only available for the zone you are on (unless the town is in chaos), or for zones visited on the current day if the town has built the Upgraded Map",
+                      "example": 2
+                    },
+                    "h": {
+                      "type": "integer",
+                      "description": "Total control points of the citizens in this zone. Not available if the town is in chaos",
+                      "example": 0
+                    },
+                    "dried": {
+                      "type": "boolean",
+                      "description": "True if the zone is depleted. Only available for the zone you are on, unless the town is in chaos",
+                      "example": false
+                    }
+                  }
                 },
                 "building": {
                   "type": "object",
+                  "description": "Only available if there is a ruin in this zone",
                   "properties": {
-                    "sandpile": {
+                    "type": {
                       "type": "integer",
-                      "description": "Remaining number of sand piles that must be cleared to uncover the zone.",
-                      "example": 0
-                    },
-                    "name": {
-                      "type": "string",
-                      "description": "Name of the ruin",
-                      "example": "Abgelegenes Haus"
-                    },
-                    "id": {
-                      "type": "integer",
-                      "description": "Ruin type ID",
+                      "description": "Ruin type ID, or -1 if the ruin is still buried",
                       "example": 1
+                    },
+                    "dig": {
+                      "type": "integer",
+                      "description": "Remaining number of sand piles that must be cleared to uncover the ruin. Only available if the ruin is still buried",
+                      "example": 3
+                    },
+                    "name": { "$ref": "#/components/schemas/JSONLanguageDependantField" },
+                    "desc": { "$ref": "#/components/schemas/JSONLanguageDependantField" },
+                    "camped": {
+                      "type": "boolean",
+                      "description": "True if the blueprint of this ruin has already been found. Only available for the zone you are on, unless the town is in chaos",
+                      "example": false
+                    },
+                    "dried": {
+                      "type": "boolean",
+                      "description": "True if the ruin is depleted. Only available for the zone you are on, unless the town is in chaos",
+                      "example": false
                     }
                   }
                 },
