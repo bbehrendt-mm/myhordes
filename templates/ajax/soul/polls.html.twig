@@ -134,9 +134,11 @@
                         </div></li>
                     {% endif %}
                     {% set total = 0 %}
+                    {% set total_unfiltered = 0 %}
                     {% for answer in selected.poll.answers %}
                         {% if selected.answerParent(answer) is null %}
                             {% set total = total + answer.tagNumber(group,tag) %}
+                            {% set total_unfiltered = total_unfiltered + answer.num %}
                         {% endif %}
                     {% endfor %}
                     {% for answer in selected.poll.answers %}
@@ -210,7 +212,7 @@
                                 </div>
                             </div>
                         </li>
-                    {% elseif (total < total_votes and not selected.multipleChoice) and (selected.startDate < 'now'|to_date and (selected.endDate < 'now'|to_date or ( selected.showResultsImmediately and selected.revealDate < 'now'|to_date and selected.poll.participants.contains( app.user ) ) or app.user|is_granted('ROLE_ORACLE'))) %}
+                    {% elseif (total_unfiltered < total_votes and not selected.multipleChoice) and (selected.startDate < 'now'|to_date and (selected.endDate < 'now'|to_date or ( selected.showResultsImmediately and selected.revealDate < 'now'|to_date and selected.poll.participants.contains( app.user ) ) or app.user|is_granted('ROLE_ORACLE'))) %}
                         <li>
                             <div class="row-flex wrap">
                                 <div class="cell grow-1">
@@ -218,7 +220,7 @@
                                 </div>
                                 <div class="cell shrink-1">
                                     <div class="cell rw-3 rw-lg-4 rw-sm-12">
-                                        <div class="right">{{ total_votes - total }}</div>
+                                        <div class="right">{{ total_votes - total_unfiltered }}</div>
                                     </div>
                                 </div>
                             </div>
