@@ -189,14 +189,14 @@ export const TownCreatorSectionMods = () => {
             { value: globals.getOption( 'rules.modifiers.poison.stack_poisoned_items' ) as boolean && globals.getOption( 'rules.modifiers.poison.transgress' ) as boolean, name: 'super_poison', title: mods.special.super_poison, help: mods.special.super_poison_help, onChange: e => {
                 const v = (e.target as HTMLInputElement).checked;
                 globals.setOption( 'rules.modifiers.poison.stack_poisoned_items', v );
-                globals.setOption( 'rules.modifiers.poison.transgress', v );
+                globals.setOption( 'rules.modifiers.poison.transgress', v || !!globals.getOption( 'rules.modifiers.strange_soil' ) );
             } },
             { value: globals.getOption( 'rules.modifiers.allow_redig' ) as boolean, name: '<<.rules.modifiers.allow_redig', title: mods.special.redig, help: mods.special.redig_help },
             { value: globals.getOption( 'rules.modifiers.carry_extra_bag' ) as boolean, name: '<<.rules.modifiers.carry_extra_bag', title: mods.special.carry_bag, help: mods.special.carry_bag_help },
             { value: globals.getOption( 'rules.modifiers.strange_soil' ) as boolean && globals.getOption( 'rules.modifiers.poison.transgress' ) as boolean, name: 'strange_soil', title: mods.special.strange_soil, help: mods.special.strange_soil_help, onChange: e => {
                     const v = (e.target as HTMLInputElement).checked;
                     globals.setOption( 'rules.modifiers.strange_soil', v );
-                    globals.setOption( 'rules.modifiers.poison.transgress', v );
+                    globals.setOption( 'rules.modifiers.poison.transgress', v || !!globals.getOption( 'rules.modifiers.poison.stack_poisoned_items' ) );
                 } },
         ]} propTitle={mods.special.section}/>
     </div>;
