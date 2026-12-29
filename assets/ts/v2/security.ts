@@ -12,9 +12,10 @@ export class SecureStorage {
         const ticket = ((document.getRootNode() as Document).children[0] as HTMLElement).dataset.ticket;
         if (!ticket) return new Promise<boolean>((resolve,reject) => { reject('no_ticket'); })
 
+        // The ticket is only valid once. Do not use get() here, since a repeated request would return an invalid token
         const fetch = new Fetch( 'user/security' );
         return (fetch.from(`/token/exchange/${ticket}/`)
-            .request().get() as Promise<{ token: string }>)
+            .request().method('get') as Promise<{ token: string }>)
             .then( ({token}) => {
                 this.api_token = token;
                 return true;

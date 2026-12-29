@@ -84,6 +84,18 @@ const enhanceResponse = (r: Response): Response => {
     } )
 }
 
+/**
+ * Repeats a request up to two times if there is no response at all. Only use this for requests that do not change anything.
+ * Also runs in the shared worker, where neither window nor document are available.
+ */
+export function repeatOnNetworkFailure( request: () => Promise<Response>, retries: number = 2 ): Promise<Response> {
+    return request().catch( e => {
+        if (retries <= 0 || (typeof document !== 'undefined' && document.body?.dataset?.deconstructing === "1")) throw e;
+        return new Promise<void>( resolve => setTimeout( resolve, 1000 ) )
+            .then( () => repeatOnNetworkFailure( request, retries - 1 ) );
+    } );
+}
+
 class FetchCacheEntry {
 
     private content: any = null;
@@ -162,12 +174,12 @@ class FetchBuilder {
     }
 
 
-    private execute(method: string, body?: object): Promise<any> {
+    private execute(method: string, body?: object, repeat: boolean = false): Promise<any> {
         this.f_before.map(fn=>fn());
 
         if (this.send_token) this.request.headers['X-Toaster'] = SecureStorage.token();
 
-        const make_promise = () => fetch( this.params ? `${this.url}?${this.params}` : this.url, body ? {
+        const make_request = () => fetch( this.params ? `${this.url}?${this.params}` : this.url, body ? {
             method,
             body: JSON.stringify( body ),
             ...this.request,
@@ -175,6 +187,8 @@ class FetchBuilder {
             method,
             ...this.request
         } );
+
+        const make_promise = () => repeat ? repeatOnNetworkFailure( make_request ) : make_request();
 
         // If cache is enable, we check if the same request has previously been executed. If not, we create a new cache
         // entry that will resolve itself as soon as it is accessed. Otherwise, we will return the existing entry (that
@@ -204,7 +218,11 @@ class FetchBuilder {
 
     public before(fn: ()=>void): FetchBuilder { this.f_before.push( fn ); return this; }
 
-    public get(): Promise<any> { return this.execute('GET'); }
+    /**
+     * Reads data. Repeated after a short connection problem, since a missing response can break the page. If the request
+     * changes something on the server, use method() instead, which never repeats a request.
+     */
+    public get(): Promise<any> { return this.execute('GET', undefined, true); }
     public delete(): Promise<any> { return this.execute('DELETE'); }
     public post(body?: object): Promise<any> { return this.execute('POST', body); }
     public patch(body?: object): Promise<any> { return this.execute('PATCH', body); }
