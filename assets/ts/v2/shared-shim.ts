@@ -48,10 +48,6 @@ const sys_handler = ( message: string ):void => {
 port_incoming.addEventListener('__connect', () => {
     Console.debug('Connecting client.');
 
-    port_outgoing.dispatchEvent( new CustomEvent('__message', {detail: {
-        request: 'worker.id', id: 1
-    }}) );
-
     port_incoming.addEventListener('__message', (e: CustomEvent) => {
         Console.debug('From client', e.detail);
 
@@ -66,6 +62,11 @@ port_incoming.addEventListener('__connect', () => {
             else handler.handleMessage( {ports: [fakePort], data: e.detail}, request.slice(1).join('.') );
         }
     })
+
+    // The page sends all waiting requests as soon as it gets its ID, so this has to be the last step
+    port_outgoing.dispatchEvent( new CustomEvent('__message', {detail: {
+        request: 'worker.id', id: 1
+    }}) );
 });
 
 (() => {
