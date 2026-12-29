@@ -64,12 +64,14 @@ const HordesLogWrapper = (props: mountProps) => {
     const [updateID, setUpdateID] = useState<number>( 0 );
 
     const cache = useRef<DailyCache[]>([]);
+    const displayedDay = useRef<number>(currentDay);
+    displayedDay.current = currentDay;
     const loaded = useRef<boolean>(false);
 
     const setCurrentDataCached = (data: DailyCache, day: number = null) => {
         if (day === null) day = currentDay;
         cache.current[day] = data;
-        setCurrentData(data);
+        if (day === displayedDay.current) setCurrentData(data);
     }
 
     const container = useRef<HTMLDivElement>(null);
@@ -180,7 +182,7 @@ const HordesLogWrapper = (props: mountProps) => {
         const day = currentDay;
         const target = cache.current[day] ?? null;
         if (target) setCurrentData( {...target} );
-        else setPlaceholder(true);
+        setPlaceholder(!target);
         if (target === null || currentDay === props.day) {
             setLoading(true);
             api.logs(props.domain, props.citizen, props.inlineDays ? 0 : day, (target === null && day === props.day) ? props.entries : -1, props.category, -1, target === null ? -1 : (target.entries[0]?.id ?? -1))
@@ -193,7 +195,7 @@ const HordesLogWrapper = (props: mountProps) => {
                     handleError(r, false);
                 }).finally(() => {
                     setLoading(false);
-                    setPlaceholder(false);
+                    if (day === displayedDay.current) setPlaceholder(false);
                 })
         }
     }, [props.etag,currentDay,sleeping,updateID,strings] );
