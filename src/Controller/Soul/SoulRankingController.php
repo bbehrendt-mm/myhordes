@@ -51,7 +51,9 @@ class SoulRankingController extends SoulController
     {
         $user = $this->getUser();
 
-        if (($currentSeason = $this->resolveSeasonIdentifier( $season ?? $parser->get('season', 'c'), true )) === null)
+        // The identifier "a" refers to old towns, which do not belong to any season
+        $seasonIdentifier = $season ?? $parser->get('season', 'c');
+        if (($currentSeason = $this->resolveSeasonIdentifier( $seasonIdentifier, true )) === null && $seasonIdentifier !== 'a')
             return $this->redirect($this->generateUrl( 'soul_season', ['type' => $type, 'season' => 'c'] ));
 
         /** @var CitizenRankingProxy $nextDeath */
