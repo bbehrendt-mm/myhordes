@@ -329,7 +329,7 @@ class TownHandler
         switch ($building->getPrototype()->getName()) {
             case 'item_boomfruit_#00':
                 $grapefruits_needed = min(5, $building->getLevel());
-                $items = $this->inventory_handler->countSpecificItems( $town->getBank(), 'boomfruit_#00', broken: false, poison: false );
+                $items = $this->inventory_handler->countSpecificItems( $town->getBank(), 'boomfruit_#00', broken: false );
                 return $items < $grapefruits_needed;
             default:
                 return false;
