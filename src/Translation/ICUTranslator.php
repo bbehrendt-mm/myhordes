@@ -101,6 +101,19 @@ class ICUTranslator implements TranslatorInterface, TranslatorBagInterface, Loca
             }
         }
 
+        // Plural rules only work with plain numbers. If a translation applies them to a number that has been wrapped in HTML,
+        // use the matching raw_* parameter instead.
+        foreach ($pass_trough as $key => $value) {
+            if (!str_starts_with($key, 'raw_') || !is_numeric($value)) continue;
+
+            $name = substr($key, 4);
+            if (!isset($pass_trough[$name]) || is_numeric($pass_trough[$name])) continue;
+
+            $message = $this->getCatalogue($locale)->get((string)$id, $domain ?? 'messages');
+            if (preg_match('/\{\s*' . preg_quote($name, '/') . '\s*,\s*(plural|selectordinal)\s*,/', $message))
+                $pass_trough[$name] = $value;
+        }
+
         $pass_trough['ref__gender'] ??= static::$gender_map[(int)$u?->getPreferredPronoun() ?? 0];
         $pass_trough['user__gender'] ??= static::$gender_map[(int)$u?->getPreferredPronoun() ?? 0];
 
